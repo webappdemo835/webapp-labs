@@ -12,7 +12,9 @@
     "cpus": 2
   },
   "containerEnv": {
-    "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS": ".app.github.dev"
+    "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS": ".app.github.dev",
+    "LAB_API_PROXY": "http://127.0.0.1:8000",
+    "LAB_WS_PROXY": "ws://127.0.0.1:8090"
   },
   "postCreateCommand": "bash -o pipefail -c 'bash codespace/postcreate-lab20.sh 2>&1 | tee ~/postcreate.log'",
   "postStartCommand": "bash codespace/poststart.sh",

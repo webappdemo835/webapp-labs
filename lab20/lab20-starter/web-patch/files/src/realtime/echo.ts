@@ -19,8 +19,10 @@ export function createEcho(): Echo<'reverb'> {
     key: import.meta.env.VITE_REVERB_APP_KEY,
     wsHost: import.meta.env.VITE_REVERB_HOST ?? '127.0.0.1',
     wsPort: Number(import.meta.env.VITE_REVERB_PORT ?? 8090),
-    forceTLS: false,
-    enabledTransports: ['ws'],
+    wssPort: Number(import.meta.env.VITE_REVERB_PORT ?? 443),
+    // ค่าเริ่มต้น = ws ธรรมดา; ใน Codespaces ตั้ง VITE_REVERB_SCHEME=https เพื่อใช้ wss ที่พอร์ต 443 ของที่อยู่ที่ forward
+    forceTLS: import.meta.env.VITE_REVERB_SCHEME === 'https',
+    enabledTransports: ['ws', 'wss'],
     authorizer: (channel: { name: string }) => ({
       authorize: (socketId: string, callback: ChannelAuthorizationCallback) => {
         void (async () => {
