@@ -6,7 +6,7 @@
         (5) ตั้ง hostname (APP_URL/SANCTUM_STATEFUL_DOMAINS/SESSION_SECURE_COOKIE) (6) ด่านฉบับเต็มครบ 9 ข้อที่พอร์ตตรวจ 8086 พร้อม Host ของ tunnel
         (7) เปิดประตู (8) ตรวจซ้ำผ่าน tunnel จริง (ล็อกอิน + CRUD, /.env = 404, ไม่ล็อกอิน = 401) (9) พิมพ์ URL + PID
  ล้มขั้นใด: ปิด tunnel ด้วย PID, ปิดประตู, คืนค่า .env แล้วออกด้วยรหัส 1. ปิดตอนจบ: Stop-Process -Id <PID> (หรือ -Stop)
- ไม่แก้ไฟร์วอลล์/listen_addresses/นโยบายใด ๆ ของ Windows — ถ้าด่านข้อ 9 ล้ม ให้เจ้าของเครื่อง/IT แก้เอง
+ ไม่แก้ไฟร์วอลล์/listen_addresses/นโยบายใด ๆ ของ Windows — ถ้าด่านข้อ 9 ล้ม ให้เจ้าของเครื่องแก้เอง
  ใช้: powershell -NoProfile -File start-public.ps1 -ProjectDir /home/<ผู้ใช้>/webapp/deploy   (พาธเต็มใน Linux) -Cloudflared C:\tools\cloudflared.exe [-Distro Ubuntu] [-WslUser <ชื่อ>] [-Matrix authz.json]
 #>
 param(

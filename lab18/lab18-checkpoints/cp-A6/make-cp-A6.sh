@@ -1,5 +1,5 @@
 #!/bin/bash
-# make-cp-A6.sh — ทำขั้น A6 (deploy Laravel ด้วย user-space) ให้ครบในคำสั่งเดียว: ใช้เตรียมก่อนคาบ (ผู้สอน/IT) หรือกู้เมื่อตามไม่ทัน
+# make-cp-A6.sh — ทำขั้น A6 (deploy Laravel ด้วย user-space) ให้ครบในคำสั่งเดียว: ใช้เตรียมก่อนคาบ (ผู้สอน) หรือกู้เมื่อตามไม่ทัน
 # ใช้: LAB18_DIR=~/lab18 PSQL_ADMIN='<คำสั่งที่อ่าน SQL จาก stdin ในฐาน postgres ด้วยสิทธิ์ผู้ดูแล>' DB_NAME=lab18_x DB_USER=lab18_x_app ./make-cp-A6.sh
 #   ถ้าฐาน/role เตรียมแล้ว: SKIP_DB=1 DB_NAME=.. DB_USER=.. DB_PASSWORD=.. ./make-cp-A6.sh
 # ผลที่ได้ = checkpoint cp-A6: $LAB/taskboard พร้อม vendor, .env production (0600), ฐานมีตาราง + ข้อมูลเริ่มต้น, รหัสสาธิตสุ่มใน $LAB/run/demo_password.txt (0600)

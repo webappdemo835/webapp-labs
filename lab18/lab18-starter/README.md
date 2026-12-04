@@ -15,5 +15,5 @@
 
 ## setup/ (ติดตั้งเครื่องมือ รันครั้งเดียวใน WSL หรือ Codespace ของตัวเอง)
 - `sudo bash setup/wsl_root_install.sh` ติดตั้ง `nginx`, `docker.io`, `docker-compose-v2`, `uidmap` ปิด Nginx ของระบบ เพิ่มผู้ใช้ที่เรียก `sudo` เข้ากลุ่ม `docker` (ต้องรันจากบัญชีปกติด้วย `sudo` ไม่ใช่ root) แล้วปิด-เปิด Ubuntu ใหม่
-- `sudo bash setup/install-lab-tools.sh` ติดตั้ง PHP 8.4 (FPM, CLI, ส่วนขยาย) จาก packages.sury.org, Composer (ตรวจ SHA-384), Node.js + npm, mkcert, python3
+- `sudo bash setup/install-lab-tools.sh` ติดตั้ง PHP 8.4 (FPM, CLI, ส่วนขยาย) จาก packages.sury.org, Composer (ตรวจ SHA-384), Node.js + npm, mkcert, python3, bind9-dnsutils (คำสั่ง nslookup และ dig)
 - รันซ้ำได้ ผลเท่าเดิม; ตรวจผลด้วย `./check-lab.sh a`

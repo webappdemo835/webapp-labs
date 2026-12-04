@@ -14,10 +14,10 @@ php -m 2>/dev/null | grep -qi '^pdo_pgsql$' && ok "php มี pdo_pgsql" || no "
 v=$(composer --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1); [ -n "$v" ] && ok "composer $v" || no "ไม่พบ composer"
 v=$(node -v 2>/dev/null); case "$v" in v24.*) ok "node $v";; *) no "node ต้องเป็น 24.x (พบ '${v:-ไม่มี}')";; esac
 have git && ok "git $(git --version | cut -d' ' -f3)" || no "ไม่พบ git"
-for img in ch19-ci-e2e:php84-node24 postgres:18.7-alpine; do docker image inspect "$img" >/dev/null 2>&1 && ok "ภาพ $img พร้อม" || no "ไม่มีภาพ $img (IT เตรียมล่วงหน้า — ไม่ดาวน์โหลดในคาบ)"; done
+for img in ch19-ci-e2e:php84-node24 postgres:18.7-alpine; do docker image inspect "$img" >/dev/null 2>&1 && ok "ภาพ $img พร้อม" || no "ไม่มีภาพ $img (สร้างล่วงหน้าด้วย ~/lab19-ops/build-ci-images.sh — ไม่สร้างในคาบ)"; done
 for p in 5433 5434 5435 8190 8191; do ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE "[:.]$p\$" && no "พอร์ต $p ถูกใช้อยู่" || ok "พอร์ต $p ว่าง"; done
 (cd "$HERE" && sha256sum -c SHA256SUMS >/dev/null 2>&1) && ok "SHA256SUMS ตรง" || no "SHA256SUMS ไม่ตรง (ไฟล์ชุดแจกเสียหาย)"
-[ $fail -eq 0 ] || echo "พบ $fail รายการที่ไม่ผ่าน — แก้ก่อน (ผู้สอน/IT เตรียมเครื่องมือและภาพ)"
+[ $fail -eq 0 ] || echo "พบ $fail รายการที่ไม่ผ่าน — แก้ก่อน (ตั้งค่าเครื่องมือและภาพตามสไลด์เตรียมเครื่อง หรือแจ้งผู้สอน)"
 [ $check_only = 1 ] && exit $((fail>0)); [ $fail -eq 0 ] || exit 1
 [ ! -e "$LAB" ] || { echo "REFUSED: $LAB มีอยู่แล้ว (ไม่เขียนทับงานของผู้เรียน)"; exit 2; }
 echo "== bootstrap ใน $LAB =="

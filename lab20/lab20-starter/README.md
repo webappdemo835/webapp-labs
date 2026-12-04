@@ -11,6 +11,7 @@
 | `fastapi/`, `newman/` | FastAPI สถานะ starter (TODO ตอบ 501) และชุด Postman ของ Lab 17 |
 | `compare/` | `count-lines.mjs`, `make-map.py`, `measure.ps1` (ผู้สอน; ตัวเลขใช้เปรียบเทียบเชิงโครงสร้าง ไม่ใช่คุณภาพ) |
 | `docs/` | แม่แบบ `architecture-options.md`, `framework-comparison.md`, `scenario-worksheet.md`, `results-table.md` |
+| `setup/` | `install-lab-tools.sh` (PHP 8.4, Composer, Nginx, mkcert, Node) และ `install-postgres18.sh` (PostgreSQL 18) สำหรับ Ubuntu ใน WSL ของนักศึกษาเอง (`sudo bash setup/<ไฟล์>`; รันซ้ำได้); ใน GitHub Codespaces `.devcontainer/lab20` ทำให้เองตอนสร้าง |
 
 ## เริ่มต้น (ทุกคำสั่งไม่ต้องแอดมิน)
 1. `powershell -NoProfile -File scripts\check-lab20.ps1 -Laravel <โฟลเดอร์ taskboard>`  (WSL: `scripts/check-lab20.sh <โฟลเดอร์>`) — ต้อง `CHECK-LAB20 OK`
@@ -22,3 +23,4 @@
 - ห้ามเปิด tunnel สาธารณะใน Lab นี้; origin ไม่ใช่การยืนยันตัวตน (ช่อง private ตรวจที่ `broadcasting/auth` ด้วยคุกกี้ SPA เท่านั้น)
 - พอร์ต: 8000 Laravel, 8090 Reverb, 5173 Vite, 8030 FastAPI, 3000 Express, 4173 preview, 8097 PWA, 8095 พร็อกซี Reverb
 - ตั้ง `PW_PASSWORD`/`DEMO_PW` เองใน PowerShell/shell (ไม่ใส่ในไฟล์ที่ commit)
+- ห้อง Lab ใช้ GitHub Codespaces (`.devcontainer/lab20`, เครื่อง 2-core): ผู้ใช้ `vscode`, ไม่มี systemd (`sudo service postgresql start`), ที่อยู่ในเบราว์เซอร์ผ่านแท็บ Ports (`https://<ชื่อ codespace>-<พอร์ต>.app.github.dev`), Python 3.12, ต้อง activate venv ก่อน `lab20-ctl.mjs start fastapi`; Vite อนุญาต `.app.github.dev` ผ่านตัวแปร `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS` (ไม่แก้ `vite.config.ts`)

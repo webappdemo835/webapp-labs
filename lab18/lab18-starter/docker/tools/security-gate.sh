@@ -1,13 +1,13 @@
 #!/bin/bash
 # ด่านความปลอดภัยก่อนเปิด Quick Tunnel — "ด่านเดียว" ใช้ทั้ง native และ Compose (R3-B01); ล้มข้อใดข้อหนึ่ง = ไม่เปิด (fail-closed)
-# ใช้: security-gate.sh --profile compose|native --dir PROJECT_DIR --check-url http://127.0.0.1:8086 [--public-host HOST [--scheme https|http]] [--it-attested "5432 ..."]
+# ใช้: security-gate.sh --profile compose|native --dir PROJECT_DIR --check-url http://127.0.0.1:8086 [--public-host HOST [--scheme https|http]] [--lecturer-attested "5432 ..."]
 #        [--matrix authz.json] [--pwfile FILE] [--items 1,2,..9] [--web-dir DIR] [--tunnel-target URL] [--pidfile F] [--cloudflared 'C:\..\cloudflared.exe']
 #        native: [--env-file taskboard/.env] [--psql 'cmd ที่อ่าน SQL จาก stdin'] [--src DIR]
 # ข้อ 9: ฐานข้อมูล/FPM/พอร์ตตรวจ ต้องไม่ถึงได้จากที่อยู่ LAN ของเครื่อง — เครือข่าย backend ของ Compose ที่ไม่ publish ถือว่าอนุญาต (ไม่นับล้ม)
 set -uo pipefail
 PROFILE=compose; SCHEME=https; ATTEST=""; DIR=.; CHECK=http://127.0.0.1:8086; HOST=""; MATRIX=""; PWF=""; ITEMS=1,2,3,4,5,6,7,8,9; WEB=""; TARGET=http://127.0.0.1:8080; PIDF=""; CFD=""; ENVF=""; PSQL=""; SRC=""
 while [ $# -gt 0 ]; do case "$1" in
-  --profile) PROFILE=$2;; --dir) DIR=$2;; --check-url) CHECK=$2;; --public-host) HOST=$2;; --matrix) MATRIX=$2;; --pwfile) PWF=$2;; --items) ITEMS=$2;; --scheme) SCHEME=$2;; --it-attested) ATTEST=$2;;
+  --profile) PROFILE=$2;; --dir) DIR=$2;; --check-url) CHECK=$2;; --public-host) HOST=$2;; --matrix) MATRIX=$2;; --pwfile) PWF=$2;; --items) ITEMS=$2;; --scheme) SCHEME=$2;; --lecturer-attested) ATTEST=$2;;
   --web-dir) WEB=$2;; --tunnel-target) TARGET=$2;; --pidfile) PIDF=$2;; --cloudflared) CFD=$2;; --env-file) ENVF=$2;; --psql) PSQL=$2;; --src) SRC=$2;;
   *) echo "ไม่รู้จัก $1"; exit 2;; esac; shift 2; done
 cd "$DIR"; HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -93,6 +93,6 @@ if has 9; then
     powershell.exe -NoProfile -Command "\$c=New-Object Net.Sockets.TcpClient; \$t=\$c.ConnectAsync('$ip',$p); if(\$t.Wait(2000) -and \$c.Connected){'open'}" 2>/dev/null | grep -q open && reach="$reach $ip:$p"; done; done
   echo "      ต่อ TCP ติดที่ที่อยู่ LAN (วัดจากฝั่ง Windows):${reach:- <ไม่มี>}"
   bad=""; for pp in $win; do port=${pp##*:}; echo " $ATTEST " | grep -q " $port " || bad="$bad $pp"; done
-  [ -z "$reach" ] && [ -z "$bad" ] && res 9 ok "ไม่มี 5432/9000/8086 ที่ผูกหรือต่อถึงได้จากที่อยู่ LAN (พอร์ตที่ IT รับรองว่าไฟร์วอลล์บล็อกขาเข้า: ${ATTEST:-ไม่มี})" || res 9 no "ผูกนอก loopback:${bad:- -} / ต่อติดจาก LAN:${reach:- -} — เจ้าของเครื่อง/IT ต้องตั้ง listen_addresses='localhost' หรือไฟร์วอลล์บล็อกขาเข้า 5432 (แล้วส่ง --it-attested จากการทดสอบเครื่องอื่น); สคริปต์ไม่แก้ค่าของ Windows/PostgreSQL ให้"
+  [ -z "$reach" ] && [ -z "$bad" ] && res 9 ok "ไม่มี 5432/9000/8086 ที่ผูกหรือต่อถึงได้จากที่อยู่ LAN (พอร์ตที่ผู้สอนรับรองว่าไฟร์วอลล์บล็อกขาเข้า: ${ATTEST:-ไม่มี})" || res 9 no "ผูกนอก loopback:${bad:- -} / ต่อติดจาก LAN:${reach:- -} — เจ้าของเครื่องต้องตั้ง listen_addresses='localhost' หรือไฟร์วอลล์บล็อกขาเข้า 5432 (แล้วส่ง --lecturer-attested จากการทดสอบเครื่องอื่น); สคริปต์ไม่แก้ค่าของ Windows/PostgreSQL ให้"
 fi
 if [ -z "$FAILED" ]; then echo "GATE RESULT: PASS (items $ITEMS)"; exit 0; else echo "GATE RESULT: FAIL (ล้มข้อ:$FAILED) — ไม่เปิด tunnel"; exit 1; fi

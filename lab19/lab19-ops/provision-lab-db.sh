@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# provision-lab-db.sh — (ผู้สอน/IT รันก่อนคาบ) สร้างบทบาทธรรมดา (ไม่ใช่ superuser) + ฐาน 2 ฐานของ Lab ส่วน B และไฟล์ ~/.pgpass-lab19 (สิทธิ์ 600) ด้วยรหัสผ่านสุ่มต่อเครื่อง
+# provision-lab-db.sh — (สคริปต์ของผู้สอน: รันครั้งเดียวก่อนส่วน B; ใน GitHub Codespaces รันอัตโนมัติตอนสร้าง codespace) สร้างบทบาทธรรมดา (ไม่ใช่ superuser) + ฐาน 2 ฐานของ Lab ส่วน B และไฟล์ ~/.pgpass-lab19 (สิทธิ์ 600) ด้วยรหัสผ่านสุ่มต่อเครื่อง
 # ใช้:  LAB_ADMIN_PSQL="psql -h 127.0.0.1 -U postgres" ~/lab19-ops/provision-lab-db.sh   (ตั้งรหัสผ่านผู้ดูแลผ่าน PGPASSFILE ของผู้สอน ไม่ใส่บนบรรทัดคำสั่ง)
 # ตั้ง LAB_PREFIX ได้ (ค่าเริ่มต้น ch19_lab) — ต้องมีบรรทัดตรงกันใน ops/lab-db-allow.txt (หรือไฟล์ที่ชี้ด้วย LAB_ALLOW_FILE)
 set -euo pipefail

@@ -11,7 +11,7 @@ ports=(${NGINX_HTTP_PORT:-8080} ${NGINX_TLS_PORT:-8443} ${NGINX_REDIRECT_PORT:-8
 for p in "${ports[@]}"; do ss -ltn "sport = :$p" 2>/dev/null | awk 'NR>1' | grep -q . && no "พอร์ต $p ถูกใช้อยู่ — ใช้ preflight_ports.sh ดูเจ้าของ แล้วปิดหรือเปลี่ยนด้วย NGINX_HTTP_PORT/NGINX_TLS_PORT" || ok "พอร์ต $p ว่าง"; done
 if [ "$W" != b ]; then
   for c in "nginx -v" "php-fpm8.4 -v" "composer --version" "php -v" "node --version" "mkcert -version" "python3 --version"; do o=$($c 2>&1 | head -1); [ -n "$o" ] && ! echo "$o" | grep -qi "not found" && ok "$c -> $o" || no "$c ไม่พบ (ติดตั้งเองครั้งเดียว: sudo bash setup/install-lab-tools.sh)"; done
-  (exec 3<>/dev/tcp/127.0.0.1/5432) 2>/dev/null && ok "PostgreSQL ที่ 127.0.0.1:5432 ต่อได้ (Windows mirrored networking หรือ PostgreSQL ใน Linux)" || no "ต่อ 127.0.0.1:5432 ไม่ได้ — ตรวจ networkingMode=mirrored ใน %UserProfile%\\.wslconfig (check-lab.ps1) หรือแจ้งผู้สอนให้จัด PostgreSQL ให้"
+  (exec 3<>/dev/tcp/127.0.0.1/5432) 2>/dev/null && ok "PostgreSQL ที่ 127.0.0.1:5432 ต่อได้ (Windows mirrored networking หรือ PostgreSQL ใน Linux)" || no "ต่อ 127.0.0.1:5432 ไม่ได้ — ตรวจ networkingMode=mirrored ใน %UserProfile%\\.wslconfig (check-lab.ps1) หรือติดตั้ง PostgreSQL ใน WSL เอง (sudo bash setup/install-postgres18.sh)"
   [ -f "$HERE/app-release.tar.gz" ] && (cd "$HERE" && sha256sum -c SHA256SUMS --ignore-missing >/dev/null 2>&1) && ok "แพ็กเกจแจก (app-release/web-dist) sha256 ตรงตาม SHA256SUMS" || wn "ไม่พบ/ไม่ตรง SHA256SUMS ของแพ็กเกจแจก"
 fi
 if [ "$W" != a ]; then
