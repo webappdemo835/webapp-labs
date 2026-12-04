@@ -30,7 +30,7 @@ apt-get update
 NODE_PKGS="nodejs npm"; [ "${LAB_USE_SYSTEM_NODE:-0}" = 1 ] && NODE_PKGS=""
 apt-get install -y --no-install-recommends nginx \
   php8.4-fpm php8.4-cli php8.4-pgsql php8.4-gd php8.4-mbstring php8.4-xml php8.4-curl php8.4-zip php8.4-intl php8.4-bcmath php8.4-sqlite3 \
-  unzip $NODE_PKGS mkcert libnss3-tools python3 python3-venv
+  unzip $NODE_PKGS mkcert libnss3-tools python3 python3-venv python3-requests
 systemctl disable --now nginx 2>/dev/null || true   # ไม่ให้ nginx ระบบยึดพอร์ต 80 (Lab เปิดเองที่พอร์ต 8080)
 systemctl disable --now php8.4-fpm 2>/dev/null || true
 
