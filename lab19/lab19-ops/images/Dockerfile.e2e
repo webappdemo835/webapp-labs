@@ -1,0 +1,6 @@
+# ภาพรันเนอร์ที่ IT เตรียมล่วงหน้า: ภาพ ch19b-ci + Chromium ของ Playwright (รุ่นตรงกับ web/package.json) + ไลบรารีระบบ
+# นักศึกษาไม่ต้องใช้ root หรือดาวน์โหลดเบราว์เซอร์ระหว่าง Lab
+FROM ch19b-ci:php84-node24
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN npx --yes playwright@1.65.2 install --with-deps chromium \
+ && rm -rf /var/lib/apt/lists/* /root/.npm

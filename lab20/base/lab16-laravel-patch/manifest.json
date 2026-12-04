@@ -1,0 +1,75 @@
+{
+    "overwrite": [
+        {
+            "path": "bootstrap/app.php",
+            "base_sha256": "861552e1b8642d5225f74ee725fa55ff34c78044246aaa93513b23a5864bf3b2",
+            "patched_sha256": "4dd4074005a455da500cb82bb824760d0ef93880f4f2b9da8157de716ca55d3e"
+        },
+        {
+            "path": "config/cors.php",
+            "base_sha256": "4e12f2997f2e7631f721e188e47a7004ba344c8ac6ecc40ac48c89882efdadd0",
+            "patched_sha256": "ca4a10d168bd5c82d5dd25233776a72e3cc99168c97e2cc659a08a83d9126c65"
+        },
+        {
+            "path": "routes/api.php",
+            "base_sha256": "9e67459cd875d13354e8ccaedd1413b2135d8cfa724aac5e30cb25e236455603",
+            "patched_sha256": "7e51fd4dd7bf91d1a806361a8af24d28f64e5a77f043f74120c6ae1f888a0b92"
+        },
+        {
+            "path": "tests/Feature/Security/CorsTest.php",
+            "base_sha256": "6c44062b2ff313451918522ac14d282856f55404096478fac1f1bed9a1c5223a",
+            "patched_sha256": "faee0aea846ce9617e5549b39fc3e1ff260273a7b4600d1e28631aff18b98577"
+        }
+    ],
+    "create": [
+        {
+            "path": "app/Http/Controllers/Api/V1/SpaAuthController.php",
+            "sha256": "720366b1817e045268373d5f4c32b281108e27cb7cb1efcad4ead7ad9ee06afc"
+        },
+        {
+            "path": "app/Http/Middleware/RequireStatefulOrigin.php",
+            "sha256": "5547432e80df5634bd32f990b466bd0b1874bc2de4c9293da7dec14d54e13105"
+        },
+        {
+            "path": "docs/openapi-spa-auth.yaml",
+            "sha256": "f4d568356891e76056babb0a04d15519694899a86997e621b4a7f717da6eeb43"
+        }
+    ],
+    "env": [
+        {
+            "op": "set",
+            "key": "APP_URL",
+            "value": "http://127.0.0.1:8000"
+        },
+        {
+            "op": "set",
+            "key": "SESSION_DRIVER",
+            "value": "database"
+        },
+        {
+            "op": "set",
+            "key": "SESSION_DOMAIN",
+            "value": "null"
+        },
+        {
+            "op": "set",
+            "key": "SESSION_SECURE_COOKIE",
+            "value": "false"
+        },
+        {
+            "op": "set",
+            "key": "SESSION_SAME_SITE",
+            "value": "lax"
+        },
+        {
+            "op": "set",
+            "key": "SANCTUM_STATEFUL_DOMAINS",
+            "value": "127.0.0.1:5173"
+        },
+        {
+            "op": "append",
+            "key": "CORS_ALLOWED_ORIGINS",
+            "value": "http://127.0.0.1:5173"
+        }
+    ]
+}

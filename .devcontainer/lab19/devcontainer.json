@@ -1,0 +1,38 @@
+{
+  "name": "Lab 19: CI/CD, act, สำรอง-กู้คืน",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": false
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    }
+  },
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}/lab19",
+  "hostRequirements": {
+    "cpus": 2
+  },
+  "containerEnv": {
+    "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS": ".app.github.dev"
+  },
+  "postCreateCommand": "bash -o pipefail -c 'bash codespace/postcreate-lab19.sh 2>&1 | tee ~/postcreate.log'",
+  "postStartCommand": "bash codespace/poststart.sh",
+  "forwardPorts": [
+    8190,
+    8191
+  ],
+  "portsAttributes": {
+    "8190": {
+      "label": "php -S ของ B15-B23",
+      "onAutoForward": "silent"
+    },
+    "8191": {
+      "label": "php -S สำรอง",
+      "onAutoForward": "silent"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "silent"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "Lab 18: Nginx/PHP-FPM, Docker Compose",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": false
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    }
+  },
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}/lab18",
+  "hostRequirements": {
+    "cpus": 2
+  },
+  "containerEnv": {
+    "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS": ".app.github.dev"
+  },
+  "postCreateCommand": "bash -o pipefail -c 'bash codespace/postcreate-lab18.sh 2>&1 | tee ~/postcreate.log'",
+  "postStartCommand": "bash codespace/poststart.sh",
+  "forwardPorts": [
+    8080,
+    8443,
+    8081,
+    3000
+  ],
+  "portsAttributes": {
+    "8080": {
+      "label": "Nginx HTTP (Lab 18)",
+      "onAutoForward": "silent"
+    },
+    "8443": {
+      "label": "Nginx HTTPS (A11)",
+      "onAutoForward": "silent"
+    },
+    "8081": {
+      "label": "redirect (A4)",
+      "onAutoForward": "silent"
+    },
+    "3000": {
+      "label": "upstream Node (A9)",
+      "onAutoForward": "silent"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "silent"
+  }
+}

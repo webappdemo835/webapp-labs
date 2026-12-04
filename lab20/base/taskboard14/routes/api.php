@@ -1,0 +1,28 @@
+<?php
+
+use App\Http\Controllers\Api\V1\TaskController;
+use App\Http\Middleware\EnsureJsonBody;
+use App\Models\Task;
+use Illuminate\Support\Facades\Route;
+
+// Laravel ใส่คำนำหน้า /api ให้ทุกเส้นทางในไฟล์นี้ และใช้กลุ่ม middleware "api" (ไม่มี session ไม่ตรวจ CSRF)
+// ยืนยันตัวตนด้วย Sanctum Bearer token (2.0.0 — เดิม HTTP Basic) ลำดับที่ทำงานจริง:
+// auth:sanctum (401) → throttle:api ต่อผู้ใช้ (429) → หา Model (404) → ตรวจเนื้อหา JSON (400/415) → abilities (403) → Policy ด้วย can: (403)
+// (Laravel เรียง Authenticate ก่อน ThrottleRequests เองตาม $middlewarePriority ไม่ว่าเขียนลำดับในรายการอย่างไร)
+
+Route::prefix('v1')
+    ->middleware(['auth:sanctum', 'throttle:api', EnsureJsonBody::class])
+    ->group(function () {
+        // เส้นทาง tasks 5 เส้น ตรงกับตารางสัญญาทีละบรรทัด (ไม่มี PUT → PUT ได้ 405)
+        // abilities = ขอบเขตของ token (ชั้นที่ 1) · can = Policy ตามบทบาทของผู้ใช้ (ชั้นที่ 2) — ต้องผ่านทั้งสองชั้น
+        Route::get('/tasks', [TaskController::class, 'index'])
+            ->middleware('abilities:tasks:read')->can('viewAny', Task::class);
+        Route::post('/tasks', [TaskController::class, 'store'])
+            ->middleware('abilities:tasks:write')->can('create', Task::class);
+        Route::get('/tasks/{task}', [TaskController::class, 'show'])
+            ->name('api.v1.tasks.show')->middleware('abilities:tasks:read')->can('view', 'task');
+        Route::patch('/tasks/{task}', [TaskController::class, 'update'])
+            ->middleware('abilities:tasks:write')->can('update', 'task');
+        Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])
+            ->middleware('abilities:tasks:write')->can('delete', 'task');
+    });

@@ -1,0 +1,65 @@
+{
+  "name": "Lab 20: Reverb, แคช, PWA, FastAPI",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    }
+  },
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}/lab20",
+  "hostRequirements": {
+    "cpus": 2
+  },
+  "containerEnv": {
+    "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS": ".app.github.dev"
+  },
+  "postCreateCommand": "bash -o pipefail -c 'bash codespace/postcreate-lab20.sh 2>&1 | tee ~/postcreate.log'",
+  "postStartCommand": "bash codespace/poststart.sh",
+  "forwardPorts": [
+    8000,
+    8090,
+    5173,
+    8030,
+    3000,
+    4173,
+    8097,
+    8095
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "Laravel artisan serve",
+      "onAutoForward": "silent"
+    },
+    "8090": {
+      "label": "Reverb (WebSocket)",
+      "onAutoForward": "silent"
+    },
+    "5173": {
+      "label": "Vite dev (taskboard-web)",
+      "onAutoForward": "silent"
+    },
+    "8030": {
+      "label": "FastAPI",
+      "onAutoForward": "silent"
+    },
+    "3000": {
+      "label": "Express (ขั้น 18)",
+      "onAutoForward": "silent"
+    },
+    "4173": {
+      "label": "vite preview",
+      "onAutoForward": "silent"
+    },
+    "8097": {
+      "label": "Nginx PWA",
+      "onAutoForward": "silent"
+    },
+    "8095": {
+      "label": "Nginx หน้า Reverb",
+      "onAutoForward": "silent"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "silent"
+  }
+}

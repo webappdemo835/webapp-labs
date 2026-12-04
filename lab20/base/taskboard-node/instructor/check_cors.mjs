@@ -1,0 +1,20 @@
+// check_cors.mjs — CORS 8 เคส (preflight ผ่าน/ปฏิเสธ/null, header ที่เปิดเผย, 401 ยังมี ACAO, ไม่ใช้ *)
+import { call, tok, report } from './lib.mjs';
+const O = 'http://127.0.0.1:5173'; const g = (r, k) => r.headers.get(k) ?? '';
+const rows = []; const add = (name, ok, detail) => rows.push({ name, ok, detail });
+let r = await call('OPTIONS', '/api/v1/tasks', { headers: { Origin: O, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'authorization,content-type' } });
+add('preflight origin ที่อนุญาต ไม่มี Bearer = 204 + ACAO + Allow-Headers/Methods + Vary', r.status === 204 && g(r, 'access-control-allow-origin') === O && /authorization/i.test(g(r, 'access-control-allow-headers')) && /content-type/i.test(g(r, 'access-control-allow-headers')) && g(r, 'access-control-allow-methods').includes('PATCH') && /origin/i.test(g(r, 'vary')), `status=${r.status} ACAO=${g(r, 'access-control-allow-origin')}`);
+r = await call('OPTIONS', '/api/v1/tasks', { headers: { Origin: 'http://evil.example', 'Access-Control-Request-Method': 'POST' } });
+add('preflight origin ที่ไม่อนุญาต = 204 ไม่มี header CORS', r.status === 204 && ![...r.headers.keys()].some((k) => k.startsWith('access-control-')), `status=${r.status}`);
+r = await call('OPTIONS', '/api/v1/tasks', { headers: { Origin: 'null', 'Access-Control-Request-Method': 'GET' } });
+add('preflight Origin: null ถูกปฏิเสธ', r.status === 204 && !g(r, 'access-control-allow-origin'), `status=${r.status}`);
+r = await call('GET', '/api/v1/tasks', { token: tok.tokenAdmin, headers: { Origin: O } });
+add('GET จริง origin ที่อนุญาต: ACAO + expose Location/Retry-After', r.status === 200 && g(r, 'access-control-allow-origin') === O && g(r, 'access-control-expose-headers').includes('Location') && g(r, 'access-control-expose-headers').includes('Retry-After'), `status=${r.status}`);
+r = await call('GET', '/api/v1/tasks', { headers: { Origin: O } });
+add('401 ยังมี ACAO (เบราว์เซอร์อ่าน error ได้)', r.status === 401 && g(r, 'access-control-allow-origin') === O, `status=${r.status}`);
+r = await call('GET', '/api/v1/tasks', { token: tok.tokenAdmin, headers: { Origin: 'http://evil.example' } });
+add('GET จริง origin ที่ไม่อนุญาต: ประมวลผลแต่ไม่มี ACAO', r.status === 200 && !g(r, 'access-control-allow-origin'), `status=${r.status}`);
+r = await call('POST', '/api/v1/tasks', { token: tok.tokenAdmin, headers: { Origin: O }, body: JSON.stringify({ project_id: 1, title: 'cors loc' }) });
+add('201 เปิดเผย Location ให้ origin ที่อนุญาต', r.status === 201 && !!g(r, 'location') && g(r, 'access-control-expose-headers').includes('Location'), `status=${r.status} location=${g(r, 'location')}`);
+add('ไม่ใช้ "*"', g(r, 'access-control-allow-origin') !== '*', `ACAO=${g(r, 'access-control-allow-origin')}`);
+report(rows);

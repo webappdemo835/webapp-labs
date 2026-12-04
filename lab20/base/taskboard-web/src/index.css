@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* design tokens ของ taskboard: ตัวแปรธีมของ Tailwind v4 (CSS-first — ไม่มี tailwind.config.js)
+   ฟอนต์ไทยใช้ชุดฟอนต์ระบบ ไม่ดึงเว็บฟอนต์จากอินเทอร์เน็ต (ทำงานออฟไลน์ ไม่ส่งข้อมูลออกนอกเครื่อง) */
+@theme {
+  --color-brand-50: #eff6ff;
+  --color-brand-600: #1d5fa8;
+  --color-brand-700: #174b86;
+  --color-brand-800: #123a69;
+  --font-sans: "Leelawadee UI", "Noto Sans Thai", "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}

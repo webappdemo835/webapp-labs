@@ -1,0 +1,5 @@
+# robots.txt = คำแนะนำสำหรับ crawler ที่ทำตามมาตรฐาน (RFC 9309) ไม่ใช่กลไกซ่อนหน้า — หน้าที่ไม่ควรเข้าดัชนีใช้ noindex หรือรหัสผ่าน
+User-agent: *
+Allow: /
+
+Sitemap: https://example.com/sitemap.xml
