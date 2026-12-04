@@ -1,0 +1,9 @@
+# R3-M04
+.env*
+!.env.example
+!.env.db.example
+certs/
+*-key.pem
+rootCA*
+.jar
+*.bak

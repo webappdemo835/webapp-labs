@@ -1,0 +1,7 @@
+# env       host        port  database           role
+# บรรทัดละ 1 ชุด: สคริปต์ที่ลบ/เขียนทับข้อมูลทำงานได้เมื่อค่าที่ต่อจริงตรงบรรทัดใดบรรทัดหนึ่งเท่านั้น
+ci          127.0.0.1   5433  taskboard14_test   taskboard14_test_app
+ci          127.0.0.1   5434  taskboard14        taskboard14_app
+ci          127.0.0.1   5435  taskboard_deploy   taskboard_deploy_app
+local       127.0.0.1   5432  ch19_lab           ch19_lab_app
+local       127.0.0.1   5432  ch19_lab_restore   ch19_lab_app

@@ -1,0 +1,13 @@
+# R3-M04: ไฟล์ environment ทุกชนิดไม่เข้า build context (ยกเว้นแม่แบบไร้ความลับ .env.example / .env.db.example)
+.env*
+!.env.example
+!.env.db.example
+src/.env*
+src/vendor
+src/node_modules
+src/.git
+src/storage/logs/*
+src/bootstrap/cache/*.php
+dist/**/.*
+certs
+gate

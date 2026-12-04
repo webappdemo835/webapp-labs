@@ -1,0 +1,150 @@
+{
+ "users": [
+  {
+   "id": 1,
+   "name": "สมชาย",
+   "email": "somchai@example.com",
+   "role": "admin"
+  },
+  {
+   "id": 2,
+   "name": "สมหญิง",
+   "email": "somying@example.com",
+   "role": "member"
+  },
+  {
+   "id": 3,
+   "name": "สมศักดิ์",
+   "email": "somsak@example.com",
+   "role": "member"
+  },
+  {
+   "id": 4,
+   "name": "สมศรี",
+   "email": "somsri@example.com",
+   "role": "guest"
+  },
+  {
+   "id": 5,
+   "name": "สมปอง",
+   "email": "sompong@example.com",
+   "role": "member"
+  }
+ ],
+ "projects": [
+  {
+   "id": 1,
+   "name": "เว็บร้านของสมชาย"
+  },
+  {
+   "id": 2,
+   "name": "ระบบลงทะเบียนอบรม"
+  },
+  {
+   "id": 3,
+   "name": "คู่มือทีม"
+  }
+ ],
+ "tasks": [
+  {
+   "id": 1,
+   "project_id": 1,
+   "title": "ออกแบบหน้าแรก",
+   "status": "done",
+   "assignee_id": 2,
+   "due_date": "2026-11-20",
+   "created_at": "2026-12-01T00:00:00+00:00",
+   "updated_at": "2026-12-01T00:00:00+00:00"
+  },
+  {
+   "id": 2,
+   "project_id": 1,
+   "title": "ทำฟอร์มสั่งซื้อ",
+   "status": "doing",
+   "assignee_id": 3,
+   "due_date": "2026-12-05",
+   "created_at": "2026-12-01T00:00:00+00:00",
+   "updated_at": "2026-12-01T00:00:00+00:00"
+  },
+  {
+   "id": 3,
+   "project_id": 1,
+   "title": "เชื่อมฐานข้อมูลสินค้า",
+   "status": "todo",
+   "assignee_id": 3,
+   "due_date": "2026-12-12",
+   "created_at": "2026-12-01T00:00:00+00:00",
+   "updated_at": "2026-12-01T00:00:00+00:00"
+  },
+  {
+   "id": 4,
+   "project_id": 1,
+   "title": "เขียนหน้าติดต่อเรา",
+   "status": "todo",
+   "assignee_id": null,
+   "due_date": null,
+   "created_at": "2026-12-01T00:00:00+00:00",
+   "updated_at": "2026-12-01T00:00:00+00:00"
+  },
+  {
+   "id": 5,
+   "project_id": 1,
+   "title": "ทดสอบบนมือถือ",
+   "status": "todo",
+   "assignee_id": 2,
+   "due_date": "2026-12-15",
+   "created_at": "2026-12-01T00:00:00+00:00",
+   "updated_at": "2026-12-01T00:00:00+00:00"
+  },
+  {
+   "id": 6,
+   "project_id": 1,
+   "title": "ตั้งค่าโดเมน",
+   "status": "done",
+   "assignee_id": 1,
+   "due_date": "2026-11-18",
+   "created_at": "2026-12-01T00:00:00+00:00",
+   "updated_at": "2026-12-01T00:00:00+00:00"
+  },
+  {
+   "id": 7,
+   "project_id": 2,
+   "title": "ร่างความต้องการ",
+   "status": "done",
+   "assignee_id": 2,
+   "due_date": "2026-11-10",
+   "created_at": "2026-12-01T00:00:00+00:00",
+   "updated_at": "2026-12-01T00:00:00+00:00"
+  },
+  {
+   "id": 8,
+   "project_id": 2,
+   "title": "ออกแบบฐานข้อมูล",
+   "status": "doing",
+   "assignee_id": 1,
+   "due_date": "2026-11-28",
+   "created_at": "2026-12-01T00:00:00+00:00",
+   "updated_at": "2026-12-01T00:00:00+00:00"
+  },
+  {
+   "id": 9,
+   "project_id": 2,
+   "title": "ทำหน้าสมัครอบรม",
+   "status": "todo",
+   "assignee_id": 3,
+   "due_date": "2026-12-10",
+   "created_at": "2026-12-01T00:00:00+00:00",
+   "updated_at": "2026-12-01T00:00:00+00:00"
+  },
+  {
+   "id": 10,
+   "project_id": 2,
+   "title": "ส่งอีเมลยืนยัน",
+   "status": "todo",
+   "assignee_id": 1,
+   "due_date": null,
+   "created_at": "2026-12-01T00:00:00+00:00",
+   "updated_at": "2026-12-01T00:00:00+00:00"
+  }
+ ]
+}

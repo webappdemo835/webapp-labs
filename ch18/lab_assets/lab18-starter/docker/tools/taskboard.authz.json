@@ -1,0 +1,10 @@
+{
+  "_doc": "ตารางสิทธิ์ของแอป (R3-M01): แต่ละกลุ่มเขียนตารางของโครงงานตนเองในรูปแบบเดียวกัน แล้วส่งให้ authz_gate.py — ด่านไม่ใช้นโยบายของ taskboard ตายตัว",
+  "csrf": "/sanctum/csrf-cookie",
+  "login": "/api/v1/auth/login",
+  "me": "/api/v1/auth/me",
+  "users": {"admin": "somchai@example.com", "member": "somying@example.com", "member2": "somsak@example.com", "guest": "somsri@example.com"},
+  "unauthenticated": [["GET","/api/v1/auth/me"],["GET","/api/v1/tasks"],["POST","/api/v1/tasks"],["GET","/api/v1/tasks/1"],["PATCH","/api/v1/tasks/1"],["DELETE","/api/v1/tasks/1"],["POST","/api/v1/ai/suggestions"]],
+  "resource": {"list": "/api/v1/tasks", "item": "/api/v1/tasks/{id}", "owner_field": "assignee_id", "title_field": "title", "parent_field": "project_id"},
+  "rules": {"read_roles": ["admin","member","member2","guest"], "update_roles": ["admin"], "update_owner": true, "delete_roles": ["admin"], "write_denied_roles": ["guest"]}
+}

@@ -1,0 +1,42 @@
+diff --git a/api/app/Providers/AppServiceProvider.php b/api/app/Providers/AppServiceProvider.php
+index b00d804..5abd230 100755
+--- a/api/app/Providers/AppServiceProvider.php
++++ b/api/app/Providers/AppServiceProvider.php
+@@ -39,7 +39,7 @@ public function boot(): void
+             if (app()->isDownForMaintenance()) {
+                 throw new \RuntimeException('readiness: อยู่ในโหมดบำรุงรักษา');
+             }
+-            DB::select('select 1');
++            DB::select('select lab19_missing from tasks limit 1'); // บั๊กที่ผู้สอนใส่ไว้โดยตั้งใจ (รุ่น v1.1.0)
+         });
+ 
+         // {task} และ {attachment} ใน URL ต้องเป็นเลข 1–18 หลักที่ไม่ขึ้นต้นด้วย 0: /tasks/abc ได้ 404
+diff --git a/api/database/migrations/2026_12_04_100001_add_note_to_tasks.php b/api/database/migrations/2026_12_04_100001_add_note_to_tasks.php
+new file mode 100644
+index 0000000..0f5d092
+--- /dev/null
++++ b/api/database/migrations/2026_12_04_100001_add_note_to_tasks.php
+@@ -0,0 +1,23 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    /** รุ่น v1.1.0: เพิ่มคอลัมน์หมายเหตุ (nullable — โค้ดรุ่นเก่ายังทำงานกับ schema นี้ได้) */
++    public function up(): void
++    {
++        Schema::table('tasks', function (Blueprint $table) {
++            $table->string('lab19_note', 200)->nullable();
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::table('tasks', function (Blueprint $table) {
++            $table->dropColumn('lab19_note');
++        });
++    }
++};

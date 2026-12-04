@@ -1,0 +1,146 @@
+diff --git a/docs/incident-report.md b/docs/incident-report.md
+index 12baeb9..f4087b1 100755
+--- a/docs/incident-report.md
++++ b/docs/incident-report.md
+@@ -16,7 +16,7 @@
+ ## 2. ผลกระทบ
+ - ใครได้รับผลกระทบ (ผู้ใช้กลุ่มไหน / ฟังก์ชันไหน)
+ - นานเท่าไร (วินาที/นาที วัดจาก log ไม่ใช่เดา)
+-- ข้อมูลที่เสียหรือสูญหาย (จำนวนแถว/ไฟล์) และช่วงเวลาข้อมูลที่ไม่มีสำเนา (RPO จริง)
++- ข้อมูลที่เสียหรือสูญหาย (จำนวนแถว/ไฟล์) และช่วงเวลาข้อมูลที่ไม่มีสำเนา (ช่วงจุดกู้คืนถึงเหตุการณ์ที่สังเกตได้)
+ 
+ ## 3. ไทม์ไลน์ (UTC+7, คัดจาก log)
+ | เวลา | เหตุการณ์ | แหล่งหลักฐาน (ไฟล์ log : บรรทัด) |
+@@ -39,8 +39,8 @@
+ 
+ ## 8. การแก้และการกู้คืน
+ - วิธีแก้ (rollback / restore / roll forward) และเหตุผลที่เลือก
+-- เวลากู้จริง (RTO ที่วัดได้) เทียบเป้า: เป้า ___ วินาที, จริง ___ วินาที
+-- RPO ที่วัดได้ = เวลาเหตุการณ์ − เวลาเริ่ม snapshot ของ dump: ___ วินาที เทียบเป้า ___
++- เวลากู้บริการที่วัดได้ (ประกาศเหตุการณ์ → แอปตอบถูกบนฐานที่กู้) เทียบเป้า RTO: เป้า ___ วินาที, วัดได้ ___ วินาที
++- ช่วงจุดกู้คืนถึงเหตุการณ์ที่สังเกตได้ = เวลาเหตุการณ์ − เวลาเริ่ม snapshot ของ dump: ___ วินาที เทียบเป้า RPO ___ วินาที (RPO คือเป้า ไม่ใช่ตัวเลขที่วัด)
+ 
+ ## 9. Recovery verification (ยืนยันว่ากู้จริง)
+ คำสั่ง + ผลที่ตรวจ (smoke 5 ข้อ, verify-restore hash ตรง, ดาวน์โหลดไฟล์แนบได้, readiness 200) — ห้ามสรุปว่ากู้แล้วเพราะจำนวนแถวกลับมาอย่างเดียว
+diff --git a/ops/backup-set.sh b/ops/backup-set.sh
+index cf14307..bf2ab94 100755
+--- a/ops/backup-set.sh
++++ b/ops/backup-set.sh
+@@ -7,7 +7,8 @@ set -euo pipefail
+ here=$(cd "$(dirname "$0")" && pwd); app=$(cd "${1:?APP_DIR}" && pwd); out=${2:?OUTDIR}; mkdir -p "$out"; PG_DUMP="${PG_DUMP:-pg_dump}"
+ # แอปที่ deploy แล้วมี config cache: ล้างก่อน preflight (นโยบาย: ห้ามตรวจ/ทำลายข้อมูลขณะมีแคช) และแคชคืนเมื่อจบ
+ cached=0; [ -f "$app/bootstrap/cache/config.php" ] && cached=1; (cd "$app" && php artisan config:clear >/dev/null)
+-eval "$("$here/preflight-laravel.sh" --export "$app" 2>/dev/null)"; "$here/pg-version-check.sh" >/dev/null
++pgenv=$("$here/preflight-laravel.sh" --export "$app") || { echo "สำรองไม่ได้: preflight ไม่ผ่าน (ไม่เปิดโหมดบำรุงรักษา ไม่แตะฐาน)" >&2; exit 78; }
++eval "$pgenv"; "$here/pg-version-check.sh" >/dev/null
+ now() { date -u +%Y-%m-%dT%H:%M:%S.%3NZ; }
+ (cd "$app" && php artisan down --retry=60 >/dev/null 2>&1); echo "โหมดบำรุงรักษา: เปิด (งานใหม่ถูกปฏิเสธระหว่างสำรอง)"
+ trap '(cd "$app" && php artisan up >/dev/null 2>&1; [ "$cached" = 1 ] && php artisan config:cache >/dev/null 2>&1) || true' EXIT
+diff --git a/ops/lab-migration-row.sh b/ops/lab-migration-row.sh
+new file mode 100755
+index 0000000..76b35d1
+--- /dev/null
++++ b/ops/lab-migration-row.sh
+@@ -0,0 +1,17 @@
++#!/usr/bin/env bash
++# lab-migration-row.sh insert|delete API_DIR MIGRATION_NAME — Lab B23: แทรก/ลบแถวสังเคราะห์ batch=99 ในตาราง migrations (เฉพาะการทดลองของ Lab)
++# ด่าน: ชื่อต้องขึ้นต้น 2099_ (ไม่ใช่ migration จริง); preflight --export ผ่านจึงผูก PG* ตามที่ Laravel ใช้ ; psql ใช้ ON_ERROR_STOP ;
++#   delete ลบเฉพาะ migration = ชื่อเต็ม และ batch = 99 และต้องลบได้ 1 แถวพอดี — ไม่งั้นล้ม ห้ามใช้วิธีนี้ลบ migration จริงของระบบ
++set -euo pipefail
++here=$(cd "$(dirname "$0")" && pwd); act=${1:?insert|delete}; api=${2:?API_DIR}; m=${3:?MIGRATION_NAME}; PSQL="${PSQL:-psql}"
++case "$act" in insert|delete) ;; *) echo "ใช้: insert|delete" >&2; exit 64;; esac
++[[ "$m" =~ ^2099_[0-9a-z_]+$ ]] || { echo "REFUSED: ชื่อ $m ไม่ใช่แถวสังเคราะห์ของ Lab (ต้องขึ้นต้น 2099_ และเป็น a-z 0-9 _)" >&2; exit 64; }
++pgenv=$("$here/preflight-laravel.sh" --export "$api") || { echo "REFUSED: preflight ไม่ผ่าน ไม่แตะฐาน" >&2; exit 78; }
++eval "$pgenv"
++for v in PGHOST PGPORT PGDATABASE PGUSER; do [ -n "${!v:-}" ] || { echo "ค่า $v ว่าง หลัง preflight — หยุด" >&2; exit 78; }; done
++q() { printf '%s\n' "$1" | $PSQL -X -A -t -w -q -v ON_ERROR_STOP=1; }
++before=$(q "select count(*) from migrations;")
++if [ "$act" = insert ]; then q "insert into migrations(migration,batch) values ('$m',99);" >/dev/null
++else n=$(q "with d as (delete from migrations where migration = '$m' and batch = 99 returning 1) select count(*) from d;" | tail -1)
++  [ "$n" = 1 ] || { echo "ลบได้ $n แถว (ต้องเป็น 1) — ไม่ใช่แถวสังเคราะห์ของ Lab หรือไม่มีแถวนี้" >&2; exit 1; }; fi
++echo "$act ที่ database=$PGDATABASE: แถวใน migrations $before -> $(q 'select count(*) from migrations;')"
+diff --git a/ops/restore-set.sh b/ops/restore-set.sh
+index 2c4ec5e..3779fa7 100755
+--- a/ops/restore-set.sh
++++ b/ops/restore-set.sh
+@@ -6,6 +6,9 @@ here=$(cd "$(dirname "$0")" && pwd); set_=${1:?SETDIR}; db=${2:?NEW_DB}; dest=${
+ (cd "$set_" && sha256sum -c recovery-set.sha256)
+ PGDATABASE=$db "$here/preflight-db.sh"
+ PGDATABASE=$db "$here/pg-version-check.sh" --restore "$(ls "$set_"/*.dump | head -1)"
++# ด่านฐานปลายทางต้องว่าง: มีตารางใด ๆ อยู่แล้ว = ปฏิเสธก่อนเริ่มกู้ (ไม่มีโหมดกู้ทับ) ; ตรวจด้วยบทบาทเดียวกับที่จะกู้
++ntab=$(PGDATABASE=$db "${PSQL:-psql}" -X -A -t -w -v ON_ERROR_STOP=1 -c "select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','p','v','m','S','f') and n.nspname not in ('pg_catalog','information_schema','pg_toast')" | tr -d '\r') || { echo "REFUSED: อ่านสถานะฐาน $db ไม่ได้ — ไม่กู้" >&2; exit 73; }
++[ "$ntab" = 0 ] || { echo "REFUSED: ฐาน $db ไม่ว่าง (มีอ็อบเจกต์ $ntab รายการ) — กู้ลงฐานใหม่ที่ว่างเท่านั้น ไม่กู้ทับ" >&2; exit 73; }
+ $PG_RESTORE -w -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$db" --single-transaction --no-owner "$set_"/*.dump
+ mkdir -p "$dest"; tar -xzf "$set_/attachments.tgz" -C "$dest"
+ (cd "$dest/private" && sha256sum -c "$set_/files.sha256" | sed 's/^/  /' | tail -4)
+diff --git a/ops/rollback.sh b/ops/rollback.sh
+index f211050..882e92e 100755
+--- a/ops/rollback.sh
++++ b/ops/rollback.sh
+@@ -14,7 +14,9 @@ php artisan down --retry=60 >/dev/null 2>&1 || true; echo "  1) ใส่โห
+ php artisan config:clear >/dev/null
+ PGPASSWORD=$DB_PASSWORD LAB_ENV=$LAB_ENV "$here/preflight-laravel.sh" "$cur/api" 2>&1 | sed 's/^/  2) /' || { echo ROLLBACK_REFUSED > "$cur/STATE"; echo "สถานะ: ROLLBACK_REFUSED (preflight) — ระบบยังอยู่ในโหมดบำรุงรักษา"; exit 78; }
+ if [ "$n" -gt 0 ]; then
+-  eval "$(PGPASSWORD=$DB_PASSWORD LAB_ENV=$LAB_ENV "$here/preflight-laravel.sh" --export "$cur/api" 2>/dev/null)"
++  # preflight ผ่านแล้วข้างบน (เหตุผลที่ปฏิเสธพิมพ์ไว้แล้ว) — ที่นี่ตรวจ exit status ของ --export ก่อน eval เสมอ
++  pgenv=$(PGPASSWORD=$DB_PASSWORD LAB_ENV=$LAB_ENV "$here/preflight-laravel.sh" --export "$cur/api" 2>/dev/null) || { echo ROLLBACK_REFUSED > "$cur/STATE"; echo "สถานะ: ROLLBACK_REFUSED (preflight --export) — ระบบยังอยู่ในโหมดบำรุงรักษา"; exit 78; }
++  eval "$pgenv"
+   want=$(sort "$cur/MIGRATIONS_APPLIED"); have=$(PGPASSWORD=$DB_PASSWORD ${PSQL:-psql} -X -A -t -w -c "select migration from migrations order by id desc limit $n" | tr -d '\r' | sort)
+   if [ "$want" != "$have" ]; then
+     echo ROLLBACK_REFUSED > "$cur/STATE"; echo "REFUSED: ชื่อ migration ของรุ่นนี้ไม่ตรงกับ $n รายการล่าสุดในฐาน (มีการเปลี่ยนหลัง deploy) — ไม่ย้อนอัตโนมัติ"
+diff --git a/ops/simulate-incident.sh b/ops/simulate-incident.sh
+new file mode 100755
+index 0000000..fd8dc3f
+--- /dev/null
++++ b/ops/simulate-incident.sh
+@@ -0,0 +1,18 @@
++#!/usr/bin/env bash
++# simulate-incident.sh API_DIR BACKUP_ROOT — เหตุการณ์จำลองของ Lab B20 (ใช้ใน Lab เท่านั้น ห้ามใช้กับระบบจริง)
++# ลบงานทั้งหมดในตาราง tasks ของฐานที่ Laravel ใช้จริง แล้วลบไฟล์แนบจริงหนึ่งไฟล์ (attachments/1/report.txt)
++# ลำดับและด่าน: (1) preflight --export ผ่านจึงผูก PGHOST/PGPORT/PGDATABASE/PGUSER ตามที่ Laravel ใช้ (ไม่ผ่าน = หยุดก่อนแตะอะไร)
++#   (2) ตรวจว่าค่าที่ผูกไม่ว่างและตรงรายการอนุญาตของ Lab (3) จดเวลาเหตุการณ์ UTC (4) psql ด้วย ON_ERROR_STOP — ล้ม = หยุด ไม่ลบไฟล์
++#   (5) ลบไฟล์หลัง SQL สำเร็จเท่านั้น (6) จด t_declare = เวลาเริ่มของ "เวลากู้บริการ" ลงไฟล์ในโฟลเดอร์สำรอง
++set -euo pipefail
++here=$(cd "$(dirname "$0")" && pwd); api=${1:?API_DIR}; bk=${2:?BACKUP_ROOT}; PSQL="${PSQL:-psql}"
++[ -d "$api/storage/app/private/attachments" ] || { echo "ไม่พบ $api/storage/app/private/attachments — หยุด ไม่ทำอะไร" >&2; exit 1; }
++pgenv=$("$here/preflight-laravel.sh" --export "$api") || { echo "เหตุการณ์จำลองไม่ทำงาน: preflight ไม่ผ่าน (ไม่แตะฐาน ไม่แตะไฟล์)" >&2; exit 78; }
++eval "$pgenv"
++for v in PGHOST PGPORT PGDATABASE PGUSER; do [ -n "${!v:-}" ] || { echo "ค่า $v ว่าง หลัง preflight — หยุด" >&2; exit 78; }; done
++echo "เป้าหมายที่ผูกแล้ว: host=$PGHOST port=$PGPORT database=$PGDATABASE role=$PGUSER"
++mkdir -p "$bk"; date -u +%Y-%m-%dT%H:%M:%S.%3NZ | tee "$bk/incident-time.txt"
++printf 'delete from tasks;\n' | $PSQL -X -w -q -v ON_ERROR_STOP=1 || { echo "ลบแถวไม่สำเร็จ — ไม่ลบไฟล์แนบ หยุด" >&2; exit 1; }
++rm -f "$api/storage/app/private/attachments/1/report.txt"
++date +%s.%N > "$bk/t_declare"
++echo "เหตุการณ์จำลองเสร็จ: ลบ tasks ทั้งหมดและไฟล์ attachments/1/report.txt แล้ว (ประกาศเหตุการณ์ = เริ่มจับเวลากู้บริการ)"
+diff --git a/ops/switch-to-restore.sh b/ops/switch-to-restore.sh
+new file mode 100755
+index 0000000..043994e
+--- /dev/null
++++ b/ops/switch-to-restore.sh
+@@ -0,0 +1,26 @@
++#!/usr/bin/env bash
++# switch-to-restore.sh API_DIR RESTORE_DB ROLE SETDIR RESTORED_DIR — Lab B21: สลับแอปไปฐานที่กู้ + โฟลเดอร์ไฟล์ที่กู้ แล้วเปิดแอปก็ต่อเมื่อทุกอย่างตรวจผ่าน
++# (ตรวจก่อนแตะอะไร) โฟลเดอร์ที่กู้มี private/attachments และ hash ทุกไฟล์ตรง files.sha256 ของชุดสำรอง; ฐาน RESTORE_DB อยู่ในรายการอนุญาต
++# (ลงมือ) down -> set-lab-db -> preflight ว่า Laravel ต่อ RESTORE_DB จริง -> mv private private.broken -> cp -a restored/private -> ตรวจ hash ไฟล์ใน app + ตรวจว่าแถวไฟล์แนบทุกแถวมีไฟล์
++# -> ถึงตรงนี้เท่านั้นจึง artisan up ; ขั้นใดล้ม = คงโหมดบำรุงรักษา ไม่เปิดแอป (exit 1 หรือ 78) ฐานเดิมและ private.broken ยังอยู่ให้ย้อนกลับ
++set -euo pipefail
++here=$(cd "$(dirname "$0")" && pwd); api=$(cd "${1:?API_DIR}" && pwd); db=${2:?RESTORE_DB}; role=${3:?ROLE}; set_=${4:?SETDIR}; res=${5:?RESTORED_DIR}; PSQL="${PSQL:-psql}"
++priv="$api/storage/app/private"
++fail() { echo "สถานะ: SWITCH_FAILED — $1" >&2; echo "  แอปอยู่ในโหมดบำรุงรักษา (ถ้าเปิดไปแล้ว) ไม่เปิดจนกว่าฐานกับโฟลเดอร์จะตรงชุดเดียวกัน; ฐานเดิมและ private.broken ยังอยู่" >&2; exit "${2:-1}"; }
++# --- ตรวจก่อนแตะอะไร ---
++[ -d "$res/private/attachments" ] || { echo "REFUSED: ไม่พบ $res/private/attachments — ยังไม่ได้สลับอะไร ไม่แตะโหมดบำรุงรักษา" >&2; exit 1; }
++[ -f "$set_/files.sha256" ] || { echo "REFUSED: ไม่พบ $set_/files.sha256 — ยังไม่ได้สลับอะไร" >&2; exit 1; }
++(cd "$res/private" && sha256sum -c "$set_/files.sha256" >/dev/null) || { echo "REFUSED: ไฟล์ในโฟลเดอร์ที่กู้ไม่ตรง files.sha256 — ยังไม่ได้สลับอะไร" >&2; exit 1; }
++[ ! -e "$priv.broken" ] || { echo "REFUSED: มี $priv.broken อยู่แล้ว (ย้ายออกก่อน กันทับหลักฐานเดิม) — ยังไม่ได้สลับอะไร" >&2; exit 1; }
++# --- ลงมือ: ถึงตรงนี้ทุกคำสั่งต้องสำเร็จ (set -e) ---
++(cd "$api" && php artisan down --retry=60 >/dev/null) || fail "เปิดโหมดบำรุงรักษาไม่สำเร็จ"
++"$here/set-lab-db.sh" "$api" "$db" "$role" || fail "ตั้ง .env ไม่สำเร็จ"
++pgenv=$(env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE "$here/preflight-laravel.sh" --export "$api") || fail "preflight ไม่ผ่านหลังสลับ .env" 78
++eval "$pgenv"; [ "$PGDATABASE" = "$db" ] || fail "Laravel ต่อ $PGDATABASE ไม่ใช่ $db" 78
++mv "$priv" "$priv.broken" || fail "ย้ายโฟลเดอร์ไฟล์แนบเก่าไม่สำเร็จ"
++cp -a "$res/private" "$priv" || fail "คัดลอกโฟลเดอร์ที่กู้ไม่สำเร็จ"
++(cd "$priv" && sha256sum -c "$set_/files.sha256" >/dev/null) || fail "hash ไฟล์ในแอปไม่ตรงชุดสำรองหลังคัดลอก"
++miss=$($PSQL -X -A -t -w -v ON_ERROR_STOP=1 -c "select path from attachments" | tr -d '\r' | while IFS= read -r p; do [ -f "$priv/$p" ] || echo "$p"; done | wc -l) || fail "อ่านรายการไฟล์แนบจากฐานไม่สำเร็จ"
++[ "$miss" = 0 ] || fail "มีแถวไฟล์แนบ $miss แถวที่ไม่มีไฟล์"
++(cd "$api" && php artisan up >/dev/null) || fail "เปิดแอปไม่สำเร็จ"
++echo "สลับสำเร็จ: Laravel ต่อ database=$PGDATABASE; โฟลเดอร์ไฟล์แนบตรง files.sha256 ทุกไฟล์; แถวไฟล์แนบมีไฟล์ครบ; เปิดแอปแล้ว (php artisan up)"

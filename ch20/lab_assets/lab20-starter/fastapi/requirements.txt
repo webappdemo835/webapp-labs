@@ -1,0 +1,4 @@
+# Lab 20: ตรึงรุ่นที่ทดสอบแล้ว (Python 3.15, Windows + Smart App Control เปิด)
+# ห้ามใช้ fastapi[standard]: ตัวเสริม fastar (.pyd) ถูก Smart App Control บล็อก — ใช้ standard-no-fastapi-cloud-cli
+fastapi[standard-no-fastapi-cloud-cli]==0.165.0
+uvicorn==0.55.0

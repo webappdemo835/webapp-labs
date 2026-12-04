@@ -1,0 +1,84 @@
+{
+    "overwrite": [
+        {
+            "path": "composer.json",
+            "base_sha256": "0c0ee18db85a4c6dd731957c715e7d893abd3e0b4d55b441cd8f8638835c21f1",
+            "patched_sha256": "31ab3b64bae0bd6deee76f34f91ddb08e7dbcf26d2967dd305b6d5c588ff1c3d"
+        },
+        {
+            "path": "composer.lock",
+            "base_sha256": "9c37441f85a5f16b8fc5310d68421bd0ef7051fcccdca5d82fc81089c4190771",
+            "patched_sha256": "b2d8ecb06508ea126a9d10be282638bcbb5b97173e73bd355c32460f2e9c2c22"
+        },
+        {
+            "path": "routes/web.php",
+            "base_sha256": "6033bd9847511f498cd0d88f1446d9e94881ac1a2081ada1b041a35d2ed64623",
+            "patched_sha256": "bfbe77a9e57d315d278a09795ae6c0d6a55f406c59556d2d32e263b515769ff5"
+        },
+        {
+            "path": "app/Services/TaskService.php",
+            "base_sha256": "8fab28097ffea096f1be4cadb36c468e24950fd51a8da651a4e516d6758e44ff",
+            "patched_sha256": "147b3852fa6637ec3e2fc2de1b10ede2580ee0a19ea45b7636926cafe1ab655b"
+        }
+    ],
+    "create": [
+        {
+            "path": "app/Events/TaskStatusChanged.php",
+            "sha256": "43fd47cb58f8f05ed9f5b9b0fdac2c67967e40507a8ad833650f69afc7f808e1"
+        },
+        {
+            "path": "app/Console/Commands/Ch20CacheDemo.php",
+            "sha256": "6350c61d5c4afae889b93dfa605ceed7add2f7f4e0b16bf89bebcdfbceaf0b83"
+        },
+        {
+            "path": "app/Console/Commands/Ch20Token.php",
+            "sha256": "8bbbe3e5725737f65594705a8f3fbae2946e6d13d9aeeff2cca39a2534506eea"
+        },
+        {
+            "path": "config/lab20.php",
+            "sha256": "f2ef4118cf06ccd838500f8136d70f89e611b095960b9c2a27f148397f2087a8"
+        }
+    ],
+    "env": [
+        {
+            "op": "set",
+            "key": "BROADCAST_CONNECTION",
+            "value": "reverb"
+        },
+        {
+            "op": "set",
+            "key": "REVERB_APP_ID",
+            "value": "20001"
+        },
+        {
+            "op": "set",
+            "key": "REVERB_HOST",
+            "value": "127.0.0.1"
+        },
+        {
+            "op": "set",
+            "key": "REVERB_PORT",
+            "value": "8090"
+        },
+        {
+            "op": "set",
+            "key": "REVERB_SCHEME",
+            "value": "http"
+        },
+        {
+            "op": "set",
+            "key": "REVERB_SERVER_HOST",
+            "value": "127.0.0.1"
+        },
+        {
+            "op": "set",
+            "key": "REVERB_SERVER_PORT",
+            "value": "8090"
+        },
+        {
+            "op": "set",
+            "key": "LAB20_SLOW_MS",
+            "value": "300"
+        }
+    ]
+}

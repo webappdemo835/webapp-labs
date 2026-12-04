@@ -1,0 +1,28 @@
+# ${TRUSTED_PEER} = เพียร์ TCP ที่ nginx เห็นเมื่อ cloudflared บนโฮสต์ต่อเข้ามา = ที่อยู่ gateway ของเครือข่าย backend
+# ที่ bootstrap.sh "วัดตอนรัน" (R3-M02/M10: ที่อยู่เดียว ไม่ใช่ subnet, ไม่ตรึง subnet) — ไม่ใช่ '*'
+geo $realip_remote_addr $peer_trusted { default 0; ${TRUSTED_PEER} 1; }
+map "$peer_trusted:$http_x_forwarded_proto" $fwd_proto { "~^1:(https?)$" $1; default $scheme; }
+log_format lab '$remote_addr peer=$realip_remote_addr cf="$http_cf_connecting_ip" xff="$http_x_forwarded_for" xfp="$http_x_forwarded_proto" [$time_local] "$request" $status $body_bytes_sent';
+access_log /var/log/nginx/access.log lab;
+# ประตู fail-closed (R3-B02): gate/gate.conf กำหนด $gate_closed (1 = ตอบ 503 ทุกคำขอบนพอร์ตสาธารณะ)
+include /etc/nginx/gate/gate.conf;
+server {
+  listen 80;
+  server_tokens off;
+  set_real_ip_from ${TRUSTED_PEER};
+  real_ip_header CF-Connecting-IP;
+  root /usr/share/nginx/html;
+  index index.html;
+  if ($gate_closed) { return 503; }
+  include /etc/nginx/locations.inc;
+}
+# พอร์ตตรวจของด่านความปลอดภัย: ไม่ผ่านประตู; จะ publish ที่ 127.0.0.1:8086 เฉพาะตอนใช้ compose.public.yaml
+server {
+  listen 8086;
+  server_tokens off;
+  set_real_ip_from ${TRUSTED_PEER};
+  real_ip_header CF-Connecting-IP;
+  root /usr/share/nginx/html;
+  index index.html;
+  include /etc/nginx/locations.inc;
+}

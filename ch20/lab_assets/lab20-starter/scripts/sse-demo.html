@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<title>SSE ตัวอย่าง (Lab 20 [สาธิต])</title>
+<h1>SSE: /ch20/sse</h1>
+<p>เปิดหน้านี้จากต้นทางเดียวกับ API (same-origin) — ปิดสตรีมด้วย <code>close()</code> เมื่อได้เหตุการณ์ <code>update</code> ที่มีข้อมูล <code>&lt;/stream&gt;</code></p>
+<pre id="o"></pre>
+<script>
+  // ?mode=noclose = ไม่เรียก close() (เพื่อดูว่า EventSource ต่อใหม่เองหลังสตรีมจบ)
+  const mode = new URLSearchParams(location.search).get('mode')
+  const base = location.pathname.replace(/[^/]*$/, '')
+  const out = document.getElementById('o')
+  const t0 = performance.now()
+  const log = (s) => { out.textContent += `${((performance.now() - t0) / 1000).toFixed(2)}s ${s}\n` }
+  const es = new EventSource(base + 'ch20/sse')
+  es.onopen = () => log('open')
+  es.addEventListener('tick', (e) => log('tick ' + e.data))
+  es.addEventListener('update', (e) => {   // Laravel ส่งตัวจบเป็นเหตุการณ์ชื่อ update (ไม่ใช่ message)
+    log('update ' + e.data)
+    if (e.data === '</stream>' && mode !== 'noclose') { es.close(); log('closed by client') }
+  })
+  es.onerror = () => log('error (readyState=' + es.readyState + ')')
+</script>
+</html>

@@ -1,0 +1,24 @@
+diff --git a/api/app/Providers/AppServiceProvider.php b/api/app/Providers/AppServiceProvider.php
+index 3ff6dc5..b00d804 100755
+--- a/api/app/Providers/AppServiceProvider.php
++++ b/api/app/Providers/AppServiceProvider.php
+@@ -30,8 +30,17 @@ public function register(): void
+ 
+     public function boot(): void
+     {
+-        // /up ของ Laravel ยิงเหตุการณ์ DiagnosingHealth: ถ้าผู้ฟังโยนข้อยกเว้น /up ตอบ 500 (readiness: ต้องเชื่อมฐานข้อมูลได้)
+-        Event::listen(DiagnosingHealth::class, fn () => DB::select('select 1'));
++        // /up = liveness (โปรเซสบูตได้ ไม่แตะฐานข้อมูล); /up?ready=1 = readiness (ต้องเชื่อมฐานข้อมูลได้และไม่อยู่ในโหมดบำรุงรักษา)
++        // ผู้ฟังโยนข้อยกเว้น -> เส้นทาง /up ของ Laravel ตอบ 500 และ report() ลง log; liveness ไม่ถูกกระทบ
++        Event::listen(DiagnosingHealth::class, function () {
++            if (request()->query('ready') !== '1') {
++                return;
++            }
++            if (app()->isDownForMaintenance()) {
++                throw new \RuntimeException('readiness: อยู่ในโหมดบำรุงรักษา');
++            }
++            DB::select('select 1');
++        });
+ 
+         // {task} และ {attachment} ใน URL ต้องเป็นเลข 1–18 หลักที่ไม่ขึ้นต้นด้วย 0: /tasks/abc ได้ 404
+         // ไม่ส่งค่าไปถึงฐานข้อมูล และไม่เกินช่วงของ bigint (สูงสุด 9223372036854775807 = 19 หลัก)

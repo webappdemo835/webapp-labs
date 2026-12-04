@@ -1,0 +1,13 @@
+# HTTPS ในเครื่องสำหรับ Compose (R3-M05): docker compose -f compose.yaml -f compose.tls.yaml up -d
+# ต้องมี ./certs/dev.pem + dev-key.pem (mkcert 127.0.0.1 localhost ด้วย CAROOT ของ Lab; ห้าม commit/แจก *-key.pem)
+services:
+  web:
+    ports: ["127.0.0.1:${NGINX_TLS_PORT:-8443}:443"]
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
+      - ./nginx/tls.conf.template:/etc/nginx/templates/tls.conf.template:ro
+  app:
+    environment:   # คอลัมน์ B ของตารางค่า (D2b)
+      APP_URL: https://127.0.0.1:${NGINX_TLS_PORT:-8443}
+      SANCTUM_STATEFUL_DOMAINS: 127.0.0.1:${NGINX_TLS_PORT:-8443}
+      SESSION_SECURE_COOKIE: "true"

@@ -1,0 +1,16 @@
+{
+  "name": "lab20-newman-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Newman ของ Lab 20 (ตรึงรุ่นด้วย package-lock.json) — รันด้วย Windows node (npm.cmd) เสมอ: Newman จาก WSL node อ่าน node_modules บน /mnt/c ค้างเงียบ",
+  "scripts": {
+    "api-test:inclass": "node ../scripts/make-env.mjs && node -e \"require('fs').mkdirSync('../storage',{recursive:true})\" && newman run ../postman/taskboard-api-v1.postman_collection.json -e ../postman/api.local.postman_environment.json --folder \"สำเร็จ (positive)\" --folder \"ในคาบ (N1–N4)\" -r cli,junit --reporter-junit-export ../storage/junit-inclass.xml",
+    "api-test:full": "node ../scripts/make-env.mjs && node -e \"require('fs').mkdirSync('../storage',{recursive:true})\" && newman run ../postman/taskboard-api-v1.postman_collection.json -e ../postman/api.local.postman_environment.json -r cli,junit --reporter-junit-export ../storage/junit-full.xml"
+  },
+  "devDependencies": {
+    "newman": "6.2.3"
+  },
+  "engines": {
+    "node": ">=24.18.0"
+  }
+}

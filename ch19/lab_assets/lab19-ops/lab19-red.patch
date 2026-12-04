@@ -1,0 +1,13 @@
+diff --git a/api/app/Models/Task.php b/api/app/Models/Task.php
+index 3b24947..c38719a 100755
+--- a/api/app/Models/Task.php
++++ b/api/app/Models/Task.php
+@@ -16,7 +16,7 @@ class Task extends Model
+     use HasFactory;
+ 
+     /** สถานะถัดไปที่อนุญาต: todo → doing → done ทีละขั้น */
+-    public const NEXT_STATUS = ['todo' => 'doing', 'doing' => 'done'];
++    public const NEXT_STATUS = ['todo' => 'done', 'doing' => 'done']; // บั๊กที่ผู้สอนใส่ไว้โดยตั้งใจ
+ 
+     /**
+      * status ไม่อยู่ใน $fillable — create()/update() ตั้งสถานะไม่ได้

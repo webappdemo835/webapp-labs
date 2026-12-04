@@ -1,0 +1,13 @@
+{
+  "name": "lab20-scripts",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "สคริปต์ Node ของ Lab 20: echo_client.mjs, origin_test.mjs, origin_isolation.mjs, broadcast-auth-table.mjs",
+  "engines": { "node": ">=22.12" },
+  "dependencies": {
+    "laravel-echo": "2.6.3",
+    "pusher-js": "8.6.0",
+    "ws": "8.23.1"
+  }
+}

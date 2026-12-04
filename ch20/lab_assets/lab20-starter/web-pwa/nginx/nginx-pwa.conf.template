@@ -1,0 +1,20 @@
+# nginx แบบ user-space สำหรับขั้น 12 [สาธิต] (ผู้สอน; WSL): เสิร์ฟ dist ของ taskboard-web + proxy /api /sanctum ไป Laravel ที่ 8000 บน origin เดียว 127.0.0.1:8097
+# ใช้: sed -e "s#__BASE__#<โฟลเดอร์ทำงานที่เขียนได้>#g" -e "s#__DIST__#<พาธ dist>#g" nginx-pwa.conf.template > nginx.conf && nginx -p <โฟลเดอร์ทำงาน> -c nginx.conf   (หยุด: nginx -p <โฟลเดอร์> -c nginx.conf -s stop)
+worker_processes 1;
+error_log __BASE__/logs/error.log info;
+pid __BASE__/nginx.pid;
+events { worker_connections 128; }
+http {
+  access_log __BASE__/logs/access.log;
+  include /etc/nginx/mime.types;
+  client_body_temp_path __BASE__/tmp/cb; proxy_temp_path __BASE__/tmp/px; fastcgi_temp_path __BASE__/tmp/fc; uwsgi_temp_path __BASE__/tmp/uw; scgi_temp_path __BASE__/tmp/sc;
+  server {
+    listen 127.0.0.1:8097;
+    root __DIST__;
+    location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }   # ชื่อไฟล์มีแฮช: แคชนานได้
+    location = /sw.js { add_header Cache-Control "no-cache"; }                              # ต้อง revalidate ทุกครั้ง ไม่งั้น service worker ใหม่ไม่ถูกดึง
+    location = /index.html { add_header Cache-Control "no-cache"; }
+    location / { try_files $uri /index.html; add_header Cache-Control "no-cache"; }
+    location ~ ^/(api|sanctum)/ { proxy_http_version 1.1; proxy_set_header Host $http_host; proxy_set_header X-Forwarded-For $remote_addr; proxy_pass http://127.0.0.1:8000; }
+  }
+}

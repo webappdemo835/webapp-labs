@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec "$(dirname "$0")/../pg18.sh" "$(basename "$0")" "$@"

@@ -1,0 +1,52 @@
+# ชื่อโปรเจกต์ = COMPOSE_PROJECT_NAME ใน .env (bootstrap.sh ตั้งให้; ค่าเริ่มต้น = ชื่อโฟลเดอร์) — ไม่ตรึง subnet (R3-M10)
+services:
+  web:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+      args: { IMAGE_NGINX: "${IMAGE_NGINX:?ไม่พบ IMAGE_NGINX — รัน ./bootstrap.sh}" }
+    ports: ["127.0.0.1:${NGINX_HTTP_PORT:-8080}:80"]
+    environment:
+      TRUSTED_PEER: ${TRUSTED_PEER:?ไม่พบ TRUSTED_PEER — รัน ./bootstrap.sh (วัด gateway ตอนรัน)}
+    volumes: ["./gate:/etc/nginx/gate:ro"]
+    depends_on: { app: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8086/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks: [backend]
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+      args: { IMAGE_PHP: "${IMAGE_PHP:?}", IMAGE_COMPOSER: "${IMAGE_COMPOSER:?}" }
+    env_file: .env
+    environment: { DB_HOST: db, LOG_CHANNEL: stderr }
+    volumes: ["appstorage:/var/www/html/storage"]
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "php", "/usr/local/bin/ready.php"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    networks: [backend]
+  db:
+    image: ${IMAGE_POSTGRES:?}
+    env_file: .env.db
+    environment: { POSTGRES_DB: postgres }
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # R3-M03: เชื่อมผ่าน TCP ด้วย role ของแอปเอง — เซิร์ฟเวอร์ชั่วคราวตอน init ฟังเฉพาะ unix socket จึงไม่ผ่านจนกว่า init จะเสร็จจริง
+      test: ["CMD-SHELL", "PGPASSWORD=$$APP_DB_PASSWORD psql -h 127.0.0.1 -U $$APP_DB_USER -d $$APP_DB_NAME -tAc 'select 1' | grep -qx 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [backend]
+volumes: { pgdata: {}, appstorage: {} }
+networks:
+  backend: {}
