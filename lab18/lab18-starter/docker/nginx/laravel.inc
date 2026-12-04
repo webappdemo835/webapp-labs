@@ -7,3 +7,5 @@ fastcgi_param REMOTE_ADDR $realip_remote_addr;
 fastcgi_param HTTP_X_FORWARDED_FOR $remote_addr;
 fastcgi_param HTTP_X_FORWARDED_PROTO $fwd_proto;
 fastcgi_param HTTP_X_FORWARDED_HOST $http_host;
+# หัวตรวจของประตู (public-hooks.sh probe-open) ใช้ที่ nginx เท่านั้น — ไม่ส่งต่อให้ Laravel
+fastcgi_param HTTP_X_GATE_PROBE "";
