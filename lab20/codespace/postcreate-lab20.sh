@@ -13,5 +13,10 @@ php "$LAB/base/lab16-laravel-patch/patch.php" install "$HOME/taskboard14" 2>&1 |
 composer reset-db 2>&1 | tail -3
 step "taskboard-web (Lab 16 เสร็จ) npm ci"; rm -rf "$HOME/taskboard-web"; cp -a "$LAB/base/taskboard-web" "$HOME/taskboard-web"; ( cd "$HOME/taskboard-web" && cp -n .env.example .env 2>/dev/null; npm ci --no-audit --no-fund 2>&1 | tail -1 )
 step "taskboard-node (Lab 17 เสร็จ) npm ci"; rm -rf "$HOME/taskboard-node"; cp -a "$LAB/base/taskboard-node" "$HOME/taskboard-node"; ( cd "$HOME/taskboard-node" && cp -n .env.example .env 2>/dev/null; npm ci --no-audit --no-fund 2>&1 | tail -1 )
+step "ตัวแปรของ lab20-ctl.mjs (ชี้โฟลเดอร์ทำงานในโฟลเดอร์บ้าน) ใน ~/.bashrc"
+grep -q LAB20_LARAVEL "$HOME/.bashrc" || cat >> "$HOME/.bashrc" <<'RC'
+# Lab 20 (Codespaces): lab20-ctl.mjs หาโฟลเดอร์ทำงานจากตัวแปรเหล่านี้ (ค่าเริ่มต้นของสคริปต์ = โฟลเดอร์พี่น้องของ scripts/)
+export LAB20_LARAVEL=$HOME/taskboard14 LAB20_WEB=$HOME/taskboard-web LAB20_EXPRESS=$HOME/taskboard-node LAB20_STATE=$HOME/.lab20
+RC
 step "ตรวจ (check-lab20.sh ก่อนแพตช์ของบท 20)"; "$LAB/lab20-starter/scripts/check-lab20.sh" "$HOME/taskboard14" 2>&1 | tail -22 || true
 step "POSTCREATE DONE lab20"

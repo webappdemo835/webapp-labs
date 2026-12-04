@@ -13,7 +13,7 @@ const api = process.env.API ?? 'http://127.0.0.1:8000'
 const tls = process.env.WS_TLS === '1'
 const opts = {
   wsHost: process.env.WS_HOST ?? '127.0.0.1', wsPort: Number(process.env.WS_PORT ?? (tls ? 443 : 8090)), wssPort: Number(process.env.WS_PORT ?? 443),
-  forceTLS: tls, enabledTransports: [tls ? 'wss' : 'ws'], cluster: 'mt1', disableStats: true,
+  forceTLS: tls, enabledTransports: ['ws'], cluster: 'mt1', disableStats: true, // 'ws' ครอบคลุม wss เมื่อ forceTLS=true
   channelAuthorization: { endpoint: `${api}/api/broadcasting/auth`, headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } },
 }
 const echo = new Echo({ broadcaster: 'reverb', key, ...opts, authEndpoint: opts.channelAuthorization.endpoint, auth: { headers: opts.channelAuthorization.headers }, client: new Pusher(key, opts) })
