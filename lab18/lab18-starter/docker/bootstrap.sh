@@ -48,6 +48,12 @@ fi
 sed -i '/^IMAGE_[A-Z]*=/d;/^COMPOSE_PROJECT_NAME=/d' .env
 grep '^IMAGE_' release-manifest.env >> .env
 setenv COMPOSE_PROJECT_NAME "$PROJECT"
+# GitHub Codespaces: เบราว์เซอร์เข้าผ่าน https://<ชื่อ codespace>-8080.<โดเมน forward> ซึ่งต้องอยู่ใน origin ที่ Sanctum ยอมให้ล็อกอินด้วยคุกกี้ (ไม่ตั้งนอก Codespaces)
+if [ -n "${CODESPACE_NAME:-}" ]; then
+  CS_HOST="${CODESPACE_NAME}-8080.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
+  setenv SANCTUM_STATEFUL_DOMAINS "127.0.0.1:8080,$CS_HOST"
+  echo "bootstrap: Codespaces — เพิ่ม $CS_HOST ใน SANCTUM_STATEFUL_DOMAINS (ให้ล็อกอินผ่าน URL ของพอร์ตที่ forward ได้)"
+fi
 # วัด gateway ของเครือข่าย backend: สร้างเครือข่ายก่อน (ยังไม่เริ่มตู้) แล้วอ่านที่อยู่จริงที่ Docker กำหนด
 [ -n "$(grep -s '^TRUSTED_PEER=' .env)" ] || echo "TRUSTED_PEER=pending" >> .env
 docker compose up --no-start db >/dev/null
