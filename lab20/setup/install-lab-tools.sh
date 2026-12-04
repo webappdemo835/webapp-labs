@@ -47,4 +47,6 @@ rm -f /tmp/composer-setup.php
 
 # 4) ตรวจ
 nginx -v; php-fpm8.4 -v | head -1; php8.4 -v | head -1; composer --version --no-ansi | head -1
-node --version; npm --version; mkcert -version; python3 --version
+# ถ้า LAB_USE_SYSTEM_NODE=1 Node มาจากที่อื่น (nvm/feature) ซึ่ง root อาจมองไม่เห็นใน PATH ของ sudo: ข้ามการพิมพ์เลขรุ่นของ node/npm
+if [ "${LAB_USE_SYSTEM_NODE:-0}" = 1 ]; then echo "node/npm: ใช้ตัวที่เครื่องมีอยู่แล้ว (ตรวจด้วย check-lab.sh)"; else node --version; npm --version; fi
+mkcert -version; python3 --version

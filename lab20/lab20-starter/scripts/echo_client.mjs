@@ -9,8 +9,11 @@ const [, , tokenUser = '2', channelUser = tokenUser] = process.argv
 const key = process.env.REVERB_KEY, token = process.env.TOKEN
 if (!key || !token) { console.error('ตั้ง REVERB_KEY และ TOKEN ก่อน (ไม่แสดงค่า)'); process.exit(1) }
 const api = process.env.API ?? 'http://127.0.0.1:8000'
+// GitHub Codespaces (พอร์ตที่ forward เป็น https/wss): ตั้ง WS_HOST=<ชื่อ>-8090.app.github.dev WS_TLS=1 (พอร์ต 443); ค่าเริ่มต้นเหมือนเดิม
+const tls = process.env.WS_TLS === '1'
 const opts = {
-  wsHost: '127.0.0.1', wsPort: Number(process.env.WS_PORT ?? 8090), forceTLS: false, enabledTransports: ['ws'], cluster: 'mt1', disableStats: true,
+  wsHost: process.env.WS_HOST ?? '127.0.0.1', wsPort: Number(process.env.WS_PORT ?? (tls ? 443 : 8090)), wssPort: Number(process.env.WS_PORT ?? 443),
+  forceTLS: tls, enabledTransports: [tls ? 'wss' : 'ws'], cluster: 'mt1', disableStats: true,
   channelAuthorization: { endpoint: `${api}/api/broadcasting/auth`, headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } },
 }
 const echo = new Echo({ broadcaster: 'reverb', key, ...opts, authEndpoint: opts.channelAuthorization.endpoint, auth: { headers: opts.channelAuthorization.headers }, client: new Pusher(key, opts) })
