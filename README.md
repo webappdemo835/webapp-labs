@@ -8,6 +8,9 @@ repo นี้เป็น **template** ที่รวมไฟล์เริ�
 3. ที่ช่อง *Dev container configuration* เลือก `lab18`, `lab19` หรือ `lab20` ตาม Lab ที่ทำ (หนึ่ง codespace ต่อหนึ่ง Lab, เครื่อง 2-core พอ)
 4. รอ postCreate เสร็จ (ดู `~/postcreate.log`) แล้วทำตามสไลด์ของ Lab นั้นทีละขั้น
 
+## ทำบน Ubuntu ใน WSL ของโน้ตบุ๊กตนเอง
+ใช้ repo ของตัวเองที่สร้างจากแม่แบบเดียวกัน: `git clone https://github.com/<บัญชีของตน>/webapp-lab.git ~/webapp-lab` แล้วทำงานใน `~/webapp-lab/lab18` ติดตั้งเครื่องมือและ PostgreSQL ใน Ubuntu ด้วยสคริปต์ใน `lab18/lab18-starter/setup/` ตามสไลด์ (ไม่ใช้ PostgreSQL ฝั่ง Windows)
+
 ## โฟลเดอร์
 | โฟลเดอร์ | เนื้อหา |
 |---|---|

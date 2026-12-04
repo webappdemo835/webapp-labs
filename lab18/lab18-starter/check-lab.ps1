@@ -1,8 +1,8 @@
 ﻿<#
- check-lab.ps1 — preflight ฝั่ง Windows ก่อนคาบ Lab 18 (ขั้น A0/B0): อ่านอย่างเดียว ไม่แก้ค่า Windows/WSL/ไฟร์วอลล์/PostgreSQL ใดเลย
+ check-lab.ps1 — preflight ฝั่ง Windows ก่อนคาบ Lab 18 (ขั้น A0/B0): อ่านอย่างเดียว ไม่แก้ค่า Windows/WSL/ไฟร์วอลล์ใดเลย
  ใช้ (PowerShell ผู้ใช้ปกติ ไม่ต้องแอดมิน ไม่เปลี่ยน ExecutionPolicy):
    powershell -NoProfile -File check-lab.ps1 [-Distro Ubuntu] [-WslUser <ชื่อ>] [-Cloudflared C:\path\cloudflared.exe]
- ตรวจ: wsl -l -v ของบัญชีนี้, %UserProfile%\.wslconfig (networkingMode), เจ้าของพอร์ต + excludedportrange, PostgreSQL 127.0.0.1:5432,
+ ตรวจ: wsl -l -v ของบัญชีนี้, เจ้าของพอร์ต + excludedportrange,
        config เดิมของ cloudflared, ขาออก 7844, curl.exe/nslookup.exe แล้วเรียก check-lab.sh ใน WSL
 #>
 param([string]$Distro = '', [string]$WslUser = '', [string]$Cloudflared = '', [ValidateSet('a', 'b', 'all')][string]$Part = 'all')
@@ -18,11 +18,6 @@ $old = [Console]::OutputEncoding; [Console]::OutputEncoding = [Text.Encoding]::U
 $lv = (& wsl.exe -l -v 2>&1 | Out-String) -replace "`0", ''; [Console]::OutputEncoding = $old
 if ($lv -match 'Running|Stopped') { Ok 'wsl -l -v เห็น distro ของบัญชีนี้'; $lv.Trim().Split("`n") | ForEach-Object { Write-Host "      $($_.TrimEnd())" } }
 else { No 'wsl -l -v ไม่เห็น distro — ติดตั้ง Ubuntu ใน WSL ของบัญชีนี้เอง' }
-# 2) .wslconfig ฝั่ง Windows (ไม่ใช่ ~/.wslconfig ใน Linux)
-$wc = Join-Path $env:USERPROFILE '.wslconfig'
-if (Test-Path $wc) { $m = Select-String -Path $wc -Pattern '^\s*networkingMode\s*=\s*(\w+)' | Select-Object -First 1
-  if ($m -and $m.Matches[0].Groups[1].Value -ieq 'mirrored') { Ok '.wslconfig: networkingMode=mirrored (WSL ต่อ 127.0.0.1:5432 ของ Windows ได้)' } else { Wn '.wslconfig ไม่มี networkingMode=mirrored — ส่วน A ต้องใช้ PostgreSQL ในโฮสต์ Linux ที่ติดตั้งเอง' } }
-else { Wn "ไม่พบ $wc — ใช้ NAT ปกติ: ต่อ PostgreSQL ของ Windows ที่ 127.0.0.1:5432 จาก WSL ไม่ได้" }
 # 3) พอร์ต
 $ports = 80, 443, 3000, 5173, 5432, 8000, 8080, 8081, 8086, 8100, 8443, 8444, 9084
 $listen = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -in $ports }
@@ -33,17 +28,13 @@ foreach ($p in $ports) { $h = $listen | Where-Object LocalPort -eq $p | Select-O
 $ex = (& netsh interface ipv4 show excludedportrange protocol=tcp 2>&1 | Out-String)
 $hits = @(); foreach ($line in $ex.Split("`n")) { if ($line -match '^\s*(\d+)\s+(\d+)') { $a = [int]$Matches[1]; $b = [int]$Matches[2]; foreach ($p in 3000, 5173, 8000, 8080, 8081, 8086, 8100, 8443, 8444) { if ($p -ge $a -and $p -le $b) { $hits += "$p in $a-$b" } } } }
 if ($hits) { No "พอร์ตของ Lab อยู่ในช่วงที่ Windows สงวน (excludedportrange): $($hits -join ', ') — bind จะล้ม ให้เปลี่ยนพอร์ตของ Lab" } else { Ok 'ไม่มีพอร์ตของ Lab ในช่วงที่ Windows สงวน (netsh excludedportrange)' }
-# 4) PostgreSQL ที่ 127.0.0.1:5432
-$pgr = Get-Command pg_isready.exe -ErrorAction SilentlyContinue
-if ($pgr) { $o = (& $pgr.Source -h 127.0.0.1 -p 5432 2>&1 | Out-String).Trim(); if ($o -match 'accepting') { Ok "pg_isready: $o" } else { No "pg_isready: $o" } }
-else { $c = New-Object Net.Sockets.TcpClient; $t = $c.ConnectAsync('127.0.0.1', 5432); if ($t.Wait(2000) -and $c.Connected) { Ok '127.0.0.1:5432 ต่อ TCP ได้ (ไม่พบ pg_isready.exe ใน PATH จึงตรวจแค่การต่อ)' } else { No '127.0.0.1:5432 ต่อไม่ได้' }; $c.Close() }
-# 5) เครื่องมือในตัว Windows + cloudflared
+# 4) เครื่องมือในตัว Windows + cloudflared
 foreach ($n in 'curl.exe', 'nslookup.exe', 'ssh.exe', 'tar.exe') { if (Get-Command $n -ErrorAction SilentlyContinue) { Ok "$n พร้อม" } else { No "ไม่พบ $n" } }
 foreach ($f in @("$env:USERPROFILE\.cloudflared\config.yml", "$env:USERPROFILE\.cloudflared\config.yaml", 'C:\etc\cloudflared\config.yml')) { if (Test-Path $f) { Wn "พบ $f — config เดิมของ cloudflared ทำให้ Quick Tunnel ทำงานผิด (สคริปต์ไม่ลบไฟล์ของผู้ใช้; ย้ายออกเองชั่วคราวหรือใช้ HTTPS ในเครื่องแทน)" } }
 if ($Cloudflared) { if (Test-Path $Cloudflared) { $sig = Get-AuthenticodeSignature $Cloudflared; Ok "cloudflared: $($sig.Status) / $(($sig.SignerCertificate.Subject -split ',')[0])" } else { No "ไม่พบ $Cloudflared" } }
 $t7 = Test-NetConnection -ComputerName region1.v2.argotunnel.com -Port 7844 -WarningAction SilentlyContinue
 if ($t7.TcpTestSucceeded) { Ok 'ขาออก 7844/TCP ถึง Cloudflare ได้' } else { Wn 'ขาออก 7844/TCP ไม่ได้ — ใช้หลักฐานเทียบเท่า (HTTPS ในเครื่อง) แทน tunnel; ไม่หลบนโยบายไฟร์วอลล์' }
-# 6) ฝั่ง WSL
+# 5) ฝั่ง WSL (PostgreSQL อยู่ใน WSL ตรวจโดย check-lab.sh)
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $wp = (& wsl.exe @wslArgs -e wslpath -u $here 2>&1 | Select-Object -First 1)
 Write-Host '== check-lab.sh ใน WSL'

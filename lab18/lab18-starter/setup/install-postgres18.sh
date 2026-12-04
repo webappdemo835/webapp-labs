@@ -1,6 +1,6 @@
 #!/bin/bash
 # install-postgres18.sh — ติดตั้ง PostgreSQL 18 (เซิร์ฟเวอร์ + client) จาก apt.postgresql.org (PGDG) บน Ubuntu ที่ไม่มี PostgreSQL ให้ใช้
-# ใช้ใน GitHub Codespaces (ไม่มี systemd จึงเริ่มบริการด้วย `service postgresql start`) — ใน WSL ของ Lab 18 ใช้ PostgreSQL ฝั่ง Windows หรือสคริปต์นี้ก็ได้
+# ใช้ใน GitHub Codespaces และใน WSL (Ubuntu) ของ Lab 18 — PostgreSQL อยู่ในลีนุกซ์เอง ไม่ใช้ PostgreSQL ฝั่ง Windows; ถ้าไม่มี systemd เริ่มบริการด้วย `sudo service postgresql start`
 # ใช้: sudo bash setup/install-postgres18.sh      รันซ้ำได้
 # ผลที่ได้: postgresql-18 ฟังที่ 127.0.0.1:5432; ผู้ใช้ OS $SUDO_USER (ถ้ามี) เป็น superuser ผ่าน socket; role `postgres` ต่อจากเครื่องนี้ได้โดยไม่ต้องรหัสผ่าน
 #   (เฉพาะ socket และ 127.0.0.1 ของเครื่องนี้ — role ของแอป/Lab ต่อทาง TCP ยังต้องใช้รหัสผ่านจริง scram-sha-256)
