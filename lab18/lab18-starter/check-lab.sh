@@ -12,8 +12,11 @@ for p in "${ports[@]}"; do ss -ltn "sport = :$p" 2>/dev/null | awk 'NR>1' | grep
 if [ "$W" != b ]; then
   for c in "nginx -v" "php-fpm8.4 -v" "composer --version" "php -v" "node --version" "mkcert -version" "python3 --version"; do o=$($c 2>&1 | head -1); [ -n "$o" ] && ! echo "$o" | grep -qi "not found" && ok "$c -> $o" || no "$c ไม่พบ (ติดตั้งเองครั้งเดียว: sudo bash setup/install-lab-tools.sh)"; done
   (pg_isready -q -h 127.0.0.1 -p 5432 2>/dev/null || (exec 3<>/dev/tcp/127.0.0.1/5432) 2>/dev/null) && ok "PostgreSQL ที่ 127.0.0.1:5432 ต่อได้" || no "ต่อ 127.0.0.1:5432 ไม่ได้ — ติดตั้งครั้งเดียว: sudo bash setup/install-postgres18.sh (ถ้าติดตั้งแล้วแต่ WSL ไม่มี systemd: sudo service postgresql start)"
-  [ -s "$HOME/lab18-db.txt" ] && ok "มีไฟล์ค่าฐานข้อมูลของ Lab ที่ ~/lab18-db.txt" || wn "ยังไม่มี ~/lab18-db.txt — สร้างฐานของ Lab ด้วย bash setup/create-lab-db.sh (Codespaces สร้างให้อัตโนมัติ)"
-  [ -f "$HERE/app-release.tar.gz" ] && (cd "$HERE" && sha256sum -c SHA256SUMS --ignore-missing >/dev/null 2>&1) && ok "แพ็กเกจแจก (app-release/web-dist) sha256 ตรงตาม SHA256SUMS" || wn "ไม่พบ/ไม่ตรง SHA256SUMS ของแพ็กเกจแจก"
+  if [ -s "$HOME/lab18-db.txt" ]; then
+    PW=$(sed -n 's/^DB_PASSWORD=//p' "$HOME/lab18-db.txt"); DBN=$(sed -n 's/^DB_DATABASE=//p' "$HOME/lab18-db.txt"); DBU=$(sed -n 's/^DB_USERNAME=//p' "$HOME/lab18-db.txt")
+    PGPASSWORD=$PW psql -X -h 127.0.0.1 -U "$DBU" -d "$DBN" -tAc "select 1" 2>/dev/null | grep -q 1 && ok "ล็อกอินฐาน $DBN ด้วย role $DBU ได้ (ค่าจาก ~/lab18-db.txt)" || no "ล็อกอินฐานของ Lab ด้วยค่าใน ~/lab18-db.txt ไม่ได้ — รัน bash setup/create-lab-db.sh ใหม่ แล้วแก้ DB_PASSWORD ใน .env ให้ตรง"
+  else wn "ยังไม่มี ~/lab18-db.txt — สร้างฐานของ Lab ด้วย bash setup/create-lab-db.sh (Codespaces สร้างให้อัตโนมัติ)"; fi
+  [ -f "$HERE/app-release.tar.gz" ] && [ -f "$HERE/web-dist.tar.gz" ] && (cd "$HERE" && sha256sum -c SHA256SUMS >/dev/null 2>&1) && ok "แพ็กเกจแจก (app-release/web-dist) sha256 ตรงตาม SHA256SUMS" || wn "ไม่พบหรือไม่ตรง SHA256SUMS ของ app-release.tar.gz และ web-dist.tar.gz"
 fi
 if [ "$W" != a ]; then
   v=$(docker version --format '{{.Server.Version}}' 2>&1 | head -1); echo "$v" | grep -qE '^[0-9]+\.' && ok "docker server $v" || no "docker ใช้ไม่ได้: $v (ผู้ใช้ต้องอยู่ในกลุ่ม docker — กลุ่มนี้ให้สิทธิ์ระดับ root ของโฮสต์นั้น: ห้ามแชร์ daemon ระหว่างคนที่ไม่ไว้ใจกัน)"
