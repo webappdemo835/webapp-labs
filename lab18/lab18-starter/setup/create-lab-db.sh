@@ -21,4 +21,5 @@ PW1=$(rnd); PW2=$(rnd)
 create_lab_db lab18_me lab18_me_app "$PW1"; create_lab_db lab18_other lab18_other_app "$PW2"
 umask 077
 printf '# ฐานของ Lab 18 — ห้ามคัดลอกรหัสผ่านไปรายงาน/ภาพ/Git\nDB_DATABASE=lab18_me\nDB_USERNAME=lab18_me_app\nDB_PASSWORD=%s\n# ฐานของ "คนอื่น" ใช้ในขั้น A6 [สาธิต]: lab18_other / lab18_other_app\n' "$PW1" > "$HOME/lab18-db.txt"
+chmod 600 "$HOME/lab18-db.txt"
 echo "สร้างฐาน lab18_me และ lab18_other แล้ว ค่าอยู่ที่ ~/lab18-db.txt"

@@ -23,6 +23,7 @@ if ! grep -q '^# lab: admin trust' "$HBA"; then
     cat "$HBA"; } > "$HBA.new" && mv "$HBA.new" "$HBA" && chown postgres:postgres "$HBA" && chmod 640 "$HBA"
 fi
 service postgresql start || pg_ctlcluster 18 main start
+pg_ctlcluster 18 main reload 2>/dev/null || true   # โหลด pg_hba.conf ใหม่ ถ้า cluster ขึ้นอยู่ก่อนแก้ไฟล์
 for i in $(seq 1 30); do pg_isready -q -h 127.0.0.1 && break; sleep 1; done
 if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
   runuser -u postgres -- psql -X -d postgres -tAc "select 1 from pg_roles where rolname='$SUDO_USER'" | grep -q 1 \

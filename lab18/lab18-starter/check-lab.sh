@@ -11,7 +11,7 @@ ports=(${NGINX_HTTP_PORT:-8080} ${NGINX_TLS_PORT:-8443} ${NGINX_REDIRECT_PORT:-8
 for p in "${ports[@]}"; do ss -ltn "sport = :$p" 2>/dev/null | awk 'NR>1' | grep -q . && no "พอร์ต $p ถูกใช้อยู่ — ใช้ preflight_ports.sh ดูเจ้าของ แล้วปิดหรือเปลี่ยนด้วย NGINX_HTTP_PORT/NGINX_TLS_PORT" || ok "พอร์ต $p ว่าง"; done
 if [ "$W" != b ]; then
   for c in "nginx -v" "php-fpm8.4 -v" "composer --version" "php -v" "node --version" "mkcert -version" "python3 --version"; do o=$($c 2>&1 | head -1); [ -n "$o" ] && ! echo "$o" | grep -qi "not found" && ok "$c -> $o" || no "$c ไม่พบ (ติดตั้งเองครั้งเดียว: sudo bash setup/install-lab-tools.sh)"; done
-  (exec 3<>/dev/tcp/127.0.0.1/5432) 2>/dev/null && ok "PostgreSQL ที่ 127.0.0.1:5432 ต่อได้" || no "ต่อ 127.0.0.1:5432 ไม่ได้ — ติดตั้งครั้งเดียว: sudo bash setup/install-postgres18.sh (ถ้าติดตั้งแล้วแต่ WSL ไม่มี systemd: sudo service postgresql start)"
+  (pg_isready -q -h 127.0.0.1 -p 5432 2>/dev/null || (exec 3<>/dev/tcp/127.0.0.1/5432) 2>/dev/null) && ok "PostgreSQL ที่ 127.0.0.1:5432 ต่อได้" || no "ต่อ 127.0.0.1:5432 ไม่ได้ — ติดตั้งครั้งเดียว: sudo bash setup/install-postgres18.sh (ถ้าติดตั้งแล้วแต่ WSL ไม่มี systemd: sudo service postgresql start)"
   [ -s "$HOME/lab18-db.txt" ] && ok "มีไฟล์ค่าฐานข้อมูลของ Lab ที่ ~/lab18-db.txt" || wn "ยังไม่มี ~/lab18-db.txt — สร้างฐานของ Lab ด้วย bash setup/create-lab-db.sh (Codespaces สร้างให้อัตโนมัติ)"
   [ -f "$HERE/app-release.tar.gz" ] && (cd "$HERE" && sha256sum -c SHA256SUMS --ignore-missing >/dev/null 2>&1) && ok "แพ็กเกจแจก (app-release/web-dist) sha256 ตรงตาม SHA256SUMS" || wn "ไม่พบ/ไม่ตรง SHA256SUMS ของแพ็กเกจแจก"
 fi
@@ -20,6 +20,6 @@ if [ "$W" != a ]; then
   docker compose version 2>&1 | head -1 | grep -q 'version' && ok "$(docker compose version 2>&1 | head -1)" || no "ไม่มี docker compose v2"
   id -nG | tr ' ' '\n' | grep -qx docker && ok "ผู้ใช้อยู่ในกลุ่ม docker" || wn "ผู้ใช้ไม่อยู่ในกลุ่ม docker (ถ้าใช้ rootless/Desktop อาจไม่จำเป็น)"
   . "$HERE/docker/release-manifest.env" 2>/dev/null && for v in IMAGE_PHP IMAGE_NGINX IMAGE_POSTGRES IMAGE_COMPOSER; do img=${!v}; docker image inspect "$img" >/dev/null 2>&1 && ok "image พร้อม: ${img%%@*}" || wn "ยังไม่มี image ${img%%@*} (pull ล่วงหน้าหรือ docker load — Docker Hub จำกัด 100 ครั้ง/6 ชม./IP)"; done
-  (exec 3<>/dev/tcp/region1.v2.argotunnel.com/7844) 2>/dev/null && ok "ขาออก 7844/TCP ถึง Cloudflare ได้ (จำเป็นเมื่อใช้ Quick Tunnel)" || wn "ขาออก 7844/TCP ไม่ได้ — ใช้หลักฐานเทียบเท่า HTTPS ในเครื่องแทน tunnel"
+  (exec 3<>/dev/tcp/region1.v2.argotunnel.com/7844) 2>/dev/null && ok "ขาออก 7844/TCP ถึง Cloudflare ได้ (ทางหนึ่งที่ cloudflared ใช้ อีกทางคือ UDP/QUIC)" || wn "ขาออก 7844/TCP ไม่ได้ (UDP/QUIC อาจยังได้ ลอง tunnel จริงก่อน) — ถ้า tunnel ไม่ขึ้น ใช้หลักฐานเทียบเท่า HTTPS ในเครื่องแทน tunnel"
 fi
 echo "CHECK-LAB: FAIL=$F WARN=$WARN"; [ $F = 0 ]
