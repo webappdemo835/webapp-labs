@@ -1,0 +1,59 @@
+--- a/src/features/tasks/TaskForm.tsx
++++ b/src/features/tasks/TaskForm.tsx
+@@ -1,10 +1,14 @@
+ import { zodResolver } from '@hookform/resolvers/zod'
+-import { useForm, type FieldPath } from 'react-hook-form'
++import { useState } from 'react'
++import { useForm, useWatch, type FieldPath } from 'react-hook-form'
+ import { useTranslation } from 'react-i18next'
+ import { useNavigate } from 'react-router'
+ import { describeError } from '../../api/describeError.ts'
+ import { ApiError } from '../../api/errors.ts'
+ import { Button } from '../../components/ui/Button.tsx'
++import { AiSuggestionPanel } from '../ai/AiSuggestionPanel.tsx'
++import type { Category } from '../ai/aiTypes.ts'
++import { useAiSuggestion } from '../ai/useAiSuggestion.ts'
+ import { Field } from '../../components/ui/Field.tsx'
+ import { SelectField } from '../../components/ui/SelectField.tsx'
+ import { PROJECTS, USERS } from './lookups.ts'
+@@ -25,9 +29,29 @@
+     handleSubmit,
+     setError,
+     setFocus,
++    setValue,
++    getValues,
++    control,
+     formState: { errors },
+   } = useForm<TaskFormValues>({ resolver: zodResolver(taskSchema), defaultValues: { title: '', projectId: '', assigneeId: '', dueDate: '' } })
+ 
++  const ai = useAiSuggestion()
++  const [aiNote, setAiNote] = useState('')
++  const titleValue = useWatch({ control, name: 'title' })
++
++  // ผู้ใช้กดยืนยันแล้วเท่านั้น: ใส่ [หมวด] นำหน้าชื่อ ถ้าไม่เกิน 100 ตัวอักษร (นับ code point เหมือนฝั่งเซิร์ฟเวอร์)
++  function applyCategory(category: Category) {
++    const base = getValues('title').trim().replace(/^\[(design|code|test|docs)\] /, '')
++    const next = `[${category}] ${base}`
++    if ([...next].length > 100) {
++      setAiNote(t('ai.tooLong'))
++      return
++    }
++    setAiNote('')
++    setValue('title', next, { shouldDirty: true })
++    ai.reset()
++  }
++
+   async function onSubmit(values: TaskFormValues) {
+     try {
+       await create.mutateAsync({
+@@ -65,7 +89,9 @@
+           {errors.root.serverError.message}
+         </p>
+       ) : null}
+-      <Field id="title" label={t('tasks.fieldTitle')} error={errors.title} {...register('title')} />
++      <Field id="title" label={t('tasks.fieldTitle')} error={errors.title} {...register('title', { onChange: () => { setAiNote(''); ai.reset() } })} />
++      <AiSuggestionPanel title={titleValue} ai={ai} onApply={applyCategory} />
++      {aiNote ? <p role="status" className="mb-4 text-sm text-amber-900">{aiNote}</p> : null}
+       <SelectField id="projectId" label={t('tasks.fieldProject')} error={errors.projectId} {...register('projectId')}>
+         <option value="">{t('tasks.chooseProject')}</option>
+         {PROJECTS.map((p) => (

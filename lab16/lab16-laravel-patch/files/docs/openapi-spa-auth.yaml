@@ -1,0 +1,52 @@
+openapi: 3.1.0
+info:
+  title: taskboard SPA session endpoints (Sanctum cookie)
+  version: 1.0.0
+  description: Session endpoints for the first-party SPA only. Resource contract stays in openapi.yaml 2.0.0 (not modified).
+servers:
+  - url: http://127.0.0.1:8000
+paths:
+  /api/v1/auth/login:
+    post:
+      summary: Log in (cookie session). Needs Origin in SANCTUM_STATEFUL_DOMAINS and X-XSRF-TOKEN.
+      security: [{ cookieXsrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { description: Logged in, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        '401': { description: Wrong email or password (problem+json) }
+        '403': { description: Origin not allowed }
+        '419': { description: CSRF verification failed }
+        '422': { description: Body incomplete }
+        '429': { description: Too many attempts; read Retry-After }
+  /api/v1/auth/logout:
+    post:
+      summary: Log out. Returns 204 with no body.
+      security: [{ cookieXsrf: [] }]
+      responses:
+        '204': { description: Session ended }
+        '403': { description: Origin not allowed }
+        '419': { description: CSRF verification failed }
+  /api/v1/auth/me:
+    get:
+      summary: Current user. Accepts the session cookie or a Bearer token on purpose.
+      security: [{ cookieXsrf: [] }, { bearer: [] }]
+      responses:
+        '200': { description: Current user, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        '401': { description: No valid session or token }
+components:
+  securitySchemes:
+    cookieXsrf: { type: apiKey, in: cookie, name: laravel-session, description: Also send header X-XSRF-TOKEN on POST }
+    bearer: { type: http, scheme: bearer }
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties: { email: { type: string, format: email }, password: { type: string } }
+    Me:
+      type: object
+      required: [id, name, email, role]
+      properties: { id: { type: integer }, name: { type: string }, email: { type: string }, role: { type: string, enum: [admin, member, guest] } }

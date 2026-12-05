@@ -1,0 +1,53 @@
+/* taskboard — CSS สมบูรณ์ ใช้กับหน้า static และวางลง src/index.css ได้ทั้งไฟล์ (ห้ามแก้ชื่อ class) */
+:root {
+  --ink: #1f2933;
+  --muted: #5f6b76;
+  --line: #d5dbe1;
+  --paper: #ffffff;
+  --page: #f3f5f7;
+  --accent: #1d5fa8;
+  --todo: #8a5a00;
+  --todo-bg: #fff3d6;
+  --doing: #0b5d8a;
+  --doing-bg: #dff1fb;
+  --done: #1d6b3a;
+  --done-bg: #dff3e6;
+  --danger: #a4262c;
+  --danger-bg: #fdeaea;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  line-height: 1.5;
+}
+.app { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+.app-header h1 { margin: 0; font-size: 1.75rem; }
+.app-header .subtitle { margin: 4px 0 20px; color: var(--muted); }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+.panel label { display: block; font-weight: 600; margin-bottom: 6px; }
+.row { display: flex; gap: 8px; align-items: stretch; }
+.row input[type="text"], .row input[type="password"], .row select { flex: 1; min-width: 0; }
+input, select, button { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+button { background: var(--accent); border-color: var(--accent); color: #fff; cursor: pointer; }
+button:hover { filter: brightness(1.08); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+button.secondary { background: #fff; color: var(--accent); }
+.field-error { color: var(--danger); margin: 6px 0 0; font-size: 0.9rem; }
+.filter-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.filter-bar label { font-weight: 600; }
+.summary { color: var(--muted); margin: 0 0 8px; font-size: 0.95rem; }
+.task-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.task-item { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+.task-title { margin: 0; font-weight: 600; }
+.task-meta { margin: 0; color: var(--muted); font-size: 0.9rem; grid-column: 1; }
+.task-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 6px; align-items: center; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.badge-todo { color: var(--todo); background: var(--todo-bg); }
+.badge-doing { color: var(--doing); background: var(--doing-bg); }
+.badge-done { color: var(--done); background: var(--done-bg); }
+.notice { background: var(--paper); border: 1px dashed var(--line); border-radius: 8px; padding: 14px 16px; color: var(--muted); }
+.notice-error { border: 1px solid var(--danger); background: var(--danger-bg); color: var(--danger); }
+.notice-error p { margin: 0 0 8px; }

@@ -1,0 +1,608 @@
+{
+	"info": {
+		"name": "Taskboard API v1",
+		"description": "ทดสอบ /api/v1/tasks ของระบบจัดการงานของสมชาย — ใช้คู่กับ environment direct หรือ proxy\nรหัสผ่านไม่อยู่ในไฟล์นี้: ตั้งค่า password ใน environment เป็น local value หรือส่งด้วย newman --env-var",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{adminEmail}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{password}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "สำเร็จ (positive)",
+			"item": [
+				{
+					"name": "P1 GET รายการงานสถานะ doing",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/tasks?status=doing",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"tasks"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "doing"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "P2 POST สร้างงานใหม่",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/tasks",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"tasks"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"project_id\": 1,\n  \"title\": \"ทำหน้าโปรโมชัน\",\n  \"assignee_id\": 2,\n  \"due_date\": \"2026-12-20\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "P3 GET งานที่เพิ่งสร้าง",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"tasks",
+								"{{taskId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "P4 PATCH เปลี่ยนชื่องาน",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"tasks",
+								"{{taskId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"ทำหน้าโปรโมชันปีใหม่\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "P5 DELETE ลบงานที่สร้าง",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"tasks",
+								"{{taskId}}"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "ถูกปฏิเสธ (negative)",
+			"item": [
+				{
+					"name": "ในคาบ (N1–N4)",
+					"item": [
+						{
+							"name": "N1 401 ไม่ส่ง credential",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/tasks",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"tasks"
+									]
+								},
+								"auth": {
+									"type": "noauth"
+								}
+							}
+						},
+						{
+							"name": "N2 403 member แก้งานที่คนอื่นรับผิดชอบ",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/tasks/{{seedOtherAssigneeTaskId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"tasks",
+										"{{seedOtherAssigneeTaskId}}"
+									]
+								},
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"ทำหน้าโปรโมชันปีใหม่\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"auth": {
+									"type": "basic",
+									"basic": [
+										{
+											"key": "username",
+											"value": "{{memberEmail}}",
+											"type": "string"
+										},
+										{
+											"key": "password",
+											"value": "{{password}}",
+											"type": "string"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "N3 404 งานที่ไม่มีจริง",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/tasks/{{missingTaskId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"tasks",
+										"{{missingTaskId}}"
+									]
+								}
+							}
+						},
+						{
+							"name": "N4 422 ชื่องานว่าง",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/tasks",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"tasks"
+									]
+								},
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"project_id\": 1,\n  \"title\": \"\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "หลังคาบ (N5–N10)",
+					"item": [
+						{
+							"name": "N5 403 guest ลบงาน",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/tasks/{{seedTodoTaskId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"tasks",
+										"{{seedTodoTaskId}}"
+									]
+								},
+								"auth": {
+									"type": "basic",
+									"basic": [
+										{
+											"key": "username",
+											"value": "{{guestEmail}}",
+											"type": "string"
+										},
+										{
+											"key": "password",
+											"value": "{{password}}",
+											"type": "string"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "N5 ตรวจซ้ำ: งานยังไม่ถูกลบ",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/tasks/{{seedTodoTaskId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"tasks",
+										"{{seedTodoTaskId}}"
+									]
+								}
+							}
+						},
+						{
+							"name": "N6 422 ชื่องานยาว 101 ตัว",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/tasks",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"tasks"
+									]
+								},
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"project_id\": 1,\n  \"title\": \"กกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกก\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							}
+						},
+						{
+							"name": "N7 409 เปลี่ยนสถานะข้ามขั้น todo → done",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/tasks/{{seedStatusSkipTaskId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"tasks",
+										"{{seedStatusSkipTaskId}}"
+									]
+								},
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"done\",\n  \"title\": \"ชื่อที่ไม่ควรถูกบันทึก\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							}
+						},
+						{
+							"name": "N7 ตรวจซ้ำ: งานยังเป็น todo และชื่อไม่เปลี่ยน",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/tasks/{{seedStatusSkipTaskId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"tasks",
+										"{{seedStatusSkipTaskId}}"
+									]
+								}
+							}
+						},
+						{
+							"name": "N8 400 JSON ผิดรูป",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/tasks",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"tasks"
+									]
+								},
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"project_id\": 1,\n  \"title\": \"ขาดวงเล็บปิด\"",
+									"options": {
+										"raw": {
+											"language": "text"
+										}
+									}
+								}
+							}
+						},
+						{
+							"name": "N9 405 ใช้ PUT ซึ่งไม่มีในสัญญา",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/tasks/{{seedTodoTaskId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"tasks",
+										"{{seedTodoTaskId}}"
+									]
+								},
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"ทำหน้าโปรโมชันปีใหม่\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							}
+						},
+						{
+							"name": "N10 415 Content-Type ไม่ใช่ application/json",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									},
+									{
+										"key": "Content-Type",
+										"value": "text/plain"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/tasks",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"tasks"
+									]
+								},
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"project_id\": 1,\n  \"title\": \"ทำหน้าโปรโมชัน\",\n  \"assignee_id\": 2,\n  \"due_date\": \"2026-12-20\"\n}",
+									"options": {
+										"raw": {
+											"language": "text"
+										}
+									}
+								}
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "taskId",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

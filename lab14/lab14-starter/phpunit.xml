@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <!-- force="true": ค่าจากตัวแปรสภาพแวดล้อมของเครื่องหรือ .env ทับค่าชุดนี้ไม่ได้ -->
+        <!-- เทสต์ใช้ฐาน taskboard14_test กับ role taskboard14_test_app เท่านั้น (ฐานของแอปคือ taskboard14) -->
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_HOST" value="127.0.0.1" force="true"/>
+        <env name="DB_PORT" value="5432" force="true"/>
+        <env name="DB_DATABASE" value="taskboard14_test" force="true"/>
+        <env name="DB_USERNAME" value="taskboard14_test_app" force="true"/>
+        <env name="DB_PASSWORD" value="taskboard-demo-2026" force="true"/>
+        <env name="DB_URL" value="" force="true"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <!-- Google OAuth ค่าทดสอบ (ไม่ใช่ client จริง — เทสต์ไม่ติดต่อ Google) -->
+        <env name="GOOGLE_CLIENT_ID" value="test-client-id.apps.googleusercontent.com" force="true"/>
+        <env name="GOOGLE_CLIENT_SECRET" value="test-client-secret" force="true"/>
+        <env name="GOOGLE_REDIRECT_URI" value="http://127.0.0.1:8000/auth/google/callback" force="true"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+    </php>
+</phpunit>

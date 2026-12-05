@@ -1,0 +1,25 @@
+{
+  "ai": {
+    "region": "AI category suggestion",
+    "button": "Suggest category",
+    "loading": "Asking for a suggestion…",
+    "label": "AI suggestion — check before use",
+    "suggested": "Suggested category: {{category}}",
+    "needsReview": "Low confidence — please review it yourself",
+    "apply": "Use this suggestion",
+    "manual": "Fill in myself",
+    "manualHint": "You can still type the task title yourself.",
+    "tooLong": "The title would exceed 100 characters with the category — shorten it first",
+    "category_design": "design",
+    "category_code": "code",
+    "category_test": "test",
+    "category_docs": "docs",
+    "error_timeout": "The AI service took too long to answer",
+    "error_busy": "The AI service is busy; try again in {{seconds}} seconds",
+    "error_unavailable": "The AI service is temporarily unavailable",
+    "error_forbidden": "This account may not ask for suggestions",
+    "error_invalid": "The title is not valid for a suggestion, or the answer was malformed",
+    "error_network": "Cannot reach the API",
+    "error_unknown": "The suggestion failed"
+  }
+}

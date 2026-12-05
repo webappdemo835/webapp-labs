@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทดสอบ CORS ของ API (การบ้าน 14)</title>
+<!--
+  cors-test.html — หน้าทดสอบ CORS ด้วย fetch จริงจากอีก origin (ชุด hw14-kit)
+  เปิดด้วยเว็บเซิร์ฟเวอร์ของ PHP ที่พอร์ต 8001 (คนละ origin กับ API ที่ 8000):
+      cd <โฟลเดอร์ที่มีไฟล์นี้>
+      php -S 127.0.0.1:8001
+  แล้วเปิด  http://127.0.0.1:8001/cors-test.html   = origin ที่ .env อนุญาต (CORS_ALLOWED_ORIGINS=http://127.0.0.1:8001)
+  และเปิด    http://localhost:8001/cors-test.html   = ไฟล์เดียวกันแต่ origin ต่างกัน (ชื่อโฮสต์ต่าง = คนละ origin) → ต้องถูกบล็อก
+  ดูผลบนหน้าและใน DevTools (F12) แท็บ Console + Network
+  หน้านี้ไม่ส่งข้อมูลไปที่อื่นนอกจาก URL ของ API ที่กรอก ไม่เก็บรหัสผ่าน (อยู่ในช่องกรอกจนปิดแท็บ) ไม่ใช้คุกกี้ (credentials: 'omit')
+-->
+<style>
+  body { font-family: "TH Sarabun New", Sarabun, Tahoma, sans-serif; font-size: 18px; max-width: 60rem; margin: 1.5rem auto; padding: 0 1rem; }
+  fieldset { margin-bottom: 1rem; }
+  label { display: inline-block; min-width: 9rem; }
+  input { font-size: 16px; padding: 2px 4px; }
+  input[type=text] { width: 22rem; }
+  button { font-size: 16px; margin: 4px 6px 4px 0; padding: 4px 10px; }
+  pre { background: #f3f4f6; padding: 0.75rem; white-space: pre-wrap; border: 1px solid #d1d5db; }
+  .ok { color: #166534; } .bad { color: #991b1b; }
+</style>
+</head>
+<body>
+<h1>ทดสอบ CORS ของ API</h1>
+<p>origin ของหน้านี้: <code id="origin"></code> — เทียบกับค่า <code>CORS_ALLOWED_ORIGINS</code> ใน <code>.env</code> ของ API</p>
+
+<fieldset>
+  <legend>ปลายทาง</legend>
+  <div><label for="base">URL ของ API</label><input type="text" id="base" value="http://127.0.0.1:8000"></div>
+  <div><label for="path">เส้นทาง</label><input type="text" id="path" value="/api/v1/bookings"></div>
+  <div><label for="email">อีเมล (Basic)</label><input type="text" id="email" value="thanaphon@example.com" autocomplete="off"></div>
+  <div><label for="password">รหัสผ่าน (Basic)</label><input type="password" id="password" value="" autocomplete="off"> (บัญชีสาธิตของกลุ่มเท่านั้น)</div>
+  <div><label for="max">ยิงหา 429 สูงสุด</label><input type="number" id="max" value="200" min="1" max="2000"> ครั้ง</div>
+</fieldset>
+
+<button id="b1">1) GET ไม่ส่ง credential (คาด 401)</button>
+<button id="b2">2) GET พร้อม Basic (มี preflight)</button>
+<button id="b3">3) POST JSON พร้อม Basic (มี preflight)</button>
+<button id="b4">4) ยิงจนได้ 429</button>
+<button id="clear">ล้างผล</button>
+
+<pre id="out">ยังไม่ได้ทดสอบ</pre>
+
+<script>
+// header ที่ลองอ่าน: 4 ตัวแรกอยู่ใน exposed_headers ของ config/cors.php; 2 ตัวหลังไม่อยู่ → JavaScript ต้องได้ null แม้เซิร์ฟเวอร์ส่งมา
+const HEADERS = ['Retry-After', 'X-RateLimit-Limit', 'X-RateLimit-Remaining', 'Location', 'X-RateLimit-Reset', 'Content-Security-Policy'];
+const $ = (id) => document.getElementById(id);
+$('origin').textContent = location.origin;
+const out = $('out');
+const log = (text) => { out.textContent += '\n' + text; };
+
+function url() { return $('base').value.replace(/\/$/, '') + $('path').value; }
+function basic() { return 'Basic ' + btoa(unescape(encodeURIComponent($('email').value + ':' + $('password').value))); }
+
+function report(label, res) {
+  log(`✔ ${label}: เบราว์เซอร์ให้ JavaScript อ่านคำตอบได้ — status ${res.status}`);
+  for (const h of HEADERS) log(`    ${h}: ${res.headers.get(h) ?? 'null (อ่านไม่ได้/ไม่มี)'}`);
+}
+function blocked(label, err) {
+  log(`✘ ${label}: เบราว์เซอร์บล็อก (${err.name}: ${err.message}) — ดูเหตุผลใน Console`);
+}
+async function call(label, init) {
+  try {
+    const res = await fetch(url(), { credentials: 'omit', ...init });
+    report(label, res);
+    return res;
+  } catch (err) {
+    blocked(label, err);
+    return null;
+  }
+}
+
+$('b1').onclick = () => call('GET ไม่ส่ง credential', { headers: { 'Accept': 'application/json' } });
+$('b2').onclick = () => call('GET พร้อม Basic', { headers: { 'Accept': 'application/json', 'Authorization': basic() } });
+$('b3').onclick = () => call('POST JSON พร้อม Basic', {
+  method: 'POST',
+  headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'Authorization': basic() },
+  body: JSON.stringify({}), // เนื้อหาว่าง → คาด 422 (ไม่สร้างข้อมูลจริง)
+});
+$('b4').onclick = async () => {
+  const max = Number($('max').value) || 200;
+  for (let i = 1; i <= max; i++) {
+    try {
+      const res = await fetch(url(), { credentials: 'omit', headers: { 'Accept': 'application/json' } });
+      if (res.status === 429) {
+        report(`ครั้งที่ ${i} ได้ 429`, res);
+        log(`    เนื้อหา: ${await res.text()}`);
+        return;
+      }
+    } catch (err) {
+      blocked(`ครั้งที่ ${i}`, err);
+      return;
+    }
+  }
+  log(`ยิง ${max} ครั้งยังไม่ได้ 429 — ลิมิตสูงกว่านี้ (ตั้ง RATE_LIMIT_IP ต่ำชั่วคราวใน .env แล้วคืนค่า)`);
+};
+$('clear').onclick = () => { out.textContent = 'ล้างแล้ว'; };
+</script>
+</body>
+</html>

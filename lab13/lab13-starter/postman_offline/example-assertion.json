@@ -1,0 +1,41 @@
+{
+	"_คำอธิบาย": "ตัวอย่างคำขอ P1 ที่เพิ่ม test script แล้ว 1 assertion (event[].script.exec = อาร์เรย์ของบรรทัด JavaScript) — คัดลอกเฉพาะส่วน \"event\" ไปใส่ในคำขอของตนใน postman/taskboard-api-v1.postman_collection.json แล้วเขียน assertion ที่เหลือเอง",
+	"name": "P1 GET รายการงานสถานะ doing",
+	"request": {
+		"method": "GET",
+		"header": [
+			{
+				"key": "Accept",
+				"value": "application/json"
+			}
+		],
+		"url": {
+			"raw": "{{baseUrl}}/api/v1/tasks?status=doing",
+			"host": [
+				"{{baseUrl}}"
+			],
+			"path": [
+				"api",
+				"v1",
+				"tasks"
+			],
+			"query": [
+				{
+					"key": "status",
+					"value": "doing"
+				}
+			]
+		}
+	},
+	"event": [
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"pm.test('200 OK', () => pm.response.to.have.status(200));"
+				]
+			}
+		}
+	]
+}

@@ -1,0 +1,85 @@
+{
+ "cases": {
+  "  ออกแบบ   โลโก้ร้าน  ": {
+   "category": "design",
+   "confidence": 1.0,
+   "scores": {
+    "code": 0.0,
+    "design": 1.0,
+    "docs": 0.0,
+    "test": 0.0
+   }
+  },
+  "README": {
+   "category": "docs",
+   "confidence": 0.9991,
+   "scores": {
+    "code": 0.0006,
+    "design": 0.0001,
+    "docs": 0.9991,
+    "test": 0.0002
+   }
+  },
+  "zzz qqq": {
+   "category": "design",
+   "confidence": 0.25,
+   "scores": {
+    "code": 0.25,
+    "design": 0.25,
+    "docs": 0.25,
+    "test": 0.25
+   }
+  },
+  "ก": {
+   "category": "design",
+   "confidence": 0.3315,
+   "scores": {
+    "code": 0.3288,
+    "design": 0.3315,
+    "docs": 0.1702,
+    "test": 0.1695
+   }
+  },
+  "ออกแบบ zzz qqq": {
+   "category": "design",
+   "confidence": 0.9998,
+   "scores": {
+    "code": 0.0,
+    "design": 0.9998,
+    "docs": 0.0001,
+    "test": 0.0
+   }
+  },
+  "ออกแบบโลโก้ร้าน": {
+   "category": "design",
+   "confidence": 1.0,
+   "scores": {
+    "code": 0.0,
+    "design": 1.0,
+    "docs": 0.0,
+    "test": 0.0
+   }
+  },
+  "เขียนเทสต์ตะกร้า": {
+   "category": "test",
+   "confidence": 1.0,
+   "scores": {
+    "code": 0.0,
+    "design": 0.0,
+    "docs": 0.0,
+    "test": 1.0
+   }
+  },
+  "แก้บั๊กตะกร้าสินค้า": {
+   "category": "code",
+   "confidence": 1.0,
+   "scores": {
+    "code": 1.0,
+    "design": 0.0,
+    "docs": 0.0,
+    "test": 0.0
+   }
+  }
+ },
+ "model_version": "tinynb-ee37bf58"
+}

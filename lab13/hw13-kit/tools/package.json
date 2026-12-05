@@ -1,0 +1,21 @@
+{
+  "name": "taskboard-api-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "เครื่องมือตรวจสัญญาและทดสอบ API: Redocly CLI (lint), Prism (mock, validation proxy), Newman (รัน Postman collection) ล็อกรุ่นด้วย package-lock.json",
+  "scripts": {
+    "lint": "redocly lint ../public/docs/openapi.yaml",
+    "mock": "prism mock ../public/docs/openapi.yaml -p 4010",
+    "proxy": "prism proxy ../public/docs/openapi.yaml http://127.0.0.1:8000 --errors -p 4011",
+    "api-test": "node -e \"require('fs').mkdirSync('../storage/newman',{recursive:true})\" && newman run ../postman/project-api.postman_collection.json -e ../postman/direct.postman_environment.json -r cli,junit --reporter-junit-export ../storage/newman/junit.xml",
+    "api-test:proxy": "node -e \"require('fs').mkdirSync('../storage/newman',{recursive:true})\" && newman run ../postman/project-api.postman_collection.json -e ../postman/proxy.postman_environment.json --folder \"สำเร็จ (positive)\" -r cli,junit --reporter-junit-export ../storage/newman/junit-proxy.xml"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.84.0",
+    "@stoplight/prism-cli": "5.16.0",
+    "newman": "6.2.3"
+  },
+  "engines": {
+    "node": ">=24.18.0"
+  }
+}

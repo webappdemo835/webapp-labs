@@ -1,0 +1,9 @@
+body { font-family: "TH Sarabun New", Sarabun, Tahoma, sans-serif; font-size: 18px; max-width: 48rem; margin: 1rem auto; padding: 0 1rem; color: #1f2937; }
+header, footer { padding: 0.5rem 0; border-bottom: 1px solid #d1d5db; }
+footer { border-top: 1px solid #d1d5db; border-bottom: 0; margin-top: 2rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #d1d5db; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
+.banner { border: 1px solid #6b7280; padding: 0.75rem 1rem; margin: 1rem 0; }
+.choices { display: flex; gap: 1rem; }
+/* ปุ่มยอมรับและปฏิเสธใช้คลาสเดียวกัน: ขนาด สี และน้ำหนักเท่ากัน (ไม่มีปุ่มใดเด่นกว่า) */
+.choice { flex: 1; font-size: 18px; padding: 0.5rem 1rem; background: #1f2937; color: #ffffff; border: 0; cursor: pointer; }

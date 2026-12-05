@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  (hw13-kit) ตัวอย่าง phpunit.xml — แก้ GROUP เป็นชื่อกลุ่ม (DB_DATABASE, DB_USERNAME) แล้ววางทับ phpunit.xml ของกลุ่ม
+  ถ้า phpunit.xml ของกลุ่มมีค่าอื่นเพิ่ม ให้ merge เฉพาะบรรทัด APP_ENV, DB_*, QUEUE_CONNECTION, PARTNER_* เข้าไป (คงชื่อ PARTNER_* ตามที่ config ของกลุ่มอ่าน)
+  เทสต์รันบน PostgreSQL ฐาน GROUP_api_test ด้วย role GROUP_api_test_app เท่านั้น (สร้างด้วย database/sql/GROUP_api_test_db.sql)
+  force="true" = ค่าในไฟล์นี้ชนะตัวแปรสภาพแวดล้อมของเครื่องและ .env (ไม่มีอะไรมาสลับให้ไปลบฐานของแอป GROUP_api)
+  ถ้าเคยสั่ง php artisan config:cache ค่าในไฟล์นี้ไม่มีผล → รัน php artisan config:clear ก่อนเทสต์เสมอ (ด่านใน tests/TestCase.php หยุดให้ถ้าลืม)
+  รหัสผ่าน api-test-demo-2026 และ PARTNER_WEBHOOK_SECRET ข้างล่างเป็นค่าสาธิตสำหรับเทสต์ ไม่ใช่ secret จริง
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_DEBUG" value="false" force="true"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_HOST" value="127.0.0.1" force="true"/>
+        <env name="DB_PORT" value="5432" force="true"/>
+        <env name="DB_DATABASE" value="GROUP_api_test" force="true"/>
+        <env name="DB_USERNAME" value="GROUP_api_test_app" force="true"/>
+        <env name="DB_PASSWORD" value="api-test-demo-2026" force="true"/>
+        <env name="DB_URL" value="" force="true"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PARTNER_URL" value="http://partner.test" force="true"/>
+        <env name="PARTNER_TOKEN" value="test-token-not-real" force="true"/>
+        <env name="PARTNER_WEBHOOK_SECRET" value="whsec_aHcxMy10ZXN0LW9ubHktd2ViaG9vay1zZWNyZXQ=" force="true"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+    </php>
+</phpunit>

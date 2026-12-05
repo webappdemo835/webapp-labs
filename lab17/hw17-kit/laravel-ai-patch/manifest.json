@@ -1,0 +1,58 @@
+{
+    "overwrite": [
+        {
+            "path": "config/services.php",
+            "base_sha256": "a2d17981f015ef0acd9400f3318d8635d50f67cc0a2693dffa60b6ec32b8cee4",
+            "patched_sha256": "291e917dde5f55ed5eed6a69c9f88136ffc80b147675a4ec626581b19cc6675b"
+        },
+        {
+            "path": "routes/api.php",
+            "base_sha256": "7e51fd4dd7bf91d1a806361a8af24d28f64e5a77f043f74120c6ae1f888a0b92",
+            "patched_sha256": "0b89a4385b4d4cc63a687709e9aeb653cce1d023d44760a44d21d1668adba276"
+        },
+        {
+            "path": "public/docs/openapi.yaml",
+            "base_sha256": "4084adc13b8665cd4ee76616bab2f7ca0efd3b77cda9baad11710b3621b20172",
+            "patched_sha256": "86bed5d905d08c4793ce8fb3721434a750b543584bfc19686a073030982ff845"
+        }
+    ],
+    "create": [
+        {
+            "path": "app/Services/AiSuggestionClient.php",
+            "sha256": "f35e96b30aad2fd79ae9a3946ee34c4b50dd2e62f16647550fc4dc3a314a40e3"
+        },
+        {
+            "path": "app/Services/UpstreamSuggestion.php",
+            "sha256": "066b9d50065f38b1ac255ea8aae22c4940a089625996dffedd7efe57860ad201"
+        },
+        {
+            "path": "app/Services/OpenAICompatProvider.php",
+            "sha256": "487da697277254fe3d647ac38a3fd18f2b297dc9b85e1ae468e64bcaaa859c3a"
+        },
+        {
+            "path": "app/Http/Controllers/Api/V1/AiSuggestionController.php",
+            "sha256": "f4543f40fc8e07553e7a4f4817dcf60cf6fd0ad0995e7b1df9c9565f1bccf890"
+        },
+        {
+            "path": "tests/Feature/Ai/AiSuggestionSampleTest.php",
+            "sha256": "a2ab6bab9f853230e9ad823a9d1260c0c732d3a014adc4408f212cd3b81e0e26"
+        }
+    ],
+    "env": [
+        {
+            "op": "set",
+            "key": "AI_SERVICE_URL",
+            "value": "http://127.0.0.1:8100"
+        },
+        {
+            "op": "set",
+            "key": "AI_SERVICE_KEY",
+            "value": ""
+        },
+        {
+            "op": "set",
+            "key": "AI_PROVIDER",
+            "value": "tinynb"
+        }
+    ]
+}
