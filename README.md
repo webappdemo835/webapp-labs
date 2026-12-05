@@ -26,8 +26,8 @@ repo นี้เป็น **template** ที่รวมไฟล์เริ�
 | `lab13/` | `lab13-starter` (Lab 13 ทดสอบ API), `hw13-kit` (ชุดเสริมการบ้าน 13) |
 | `lab14/` | `lab14-starter`, `vulnlab` (แอปจำลองช่องโหว่), `hw14-kit` |
 | `lab15/` | `lab15-starter`, `lab15-optional`, `hw15-starter` (React และ TypeScript) |
-| `lab16/` | `lab16-starter`, `lab16-laravel-patch`, `hw16-starter`, `hw16-kit` |
-| `lab17/` | `lab17-starter` (Node), `hw17-kit` (ai-service, Postman, แพตช์ Laravel) |
+| `lab16/` | `lab16-starter`, `lab16-checkpoints` (จุดตรวจขั้น 14–23), `lab16-laravel-patch`, `hw16-starter`, `hw16-kit` |
+| `lab17/` | `lab17-starter` (Node), `lab17-checkpoints` (cp01–cp06), `hw17-kit` (ai-service, Postman, แพตช์ Laravel) |
 | `lab18/` | Docker, nginx, deploy: ชุดเริ่มต้น (`lab18-starter`), จุดตรวจ, สคริปต์ติดตั้ง |
 | `lab19/` | งานปฏิบัติการ (ops), การตรวจโค้ดด้วย AI, จุดตรวจ |
 | `lab20/` | แอป TaskBoard (`base/`), Realtime/PWA (`lab20-starter`), จุดตรวจ |

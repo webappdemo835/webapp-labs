@@ -1,0 +1,124 @@
+{
+  "app": {
+    "name": "taskboard"
+  },
+  "nav": {
+    "main": "Main menu",
+    "tasks": "All tasks",
+    "newTask": "New task",
+    "admin": "Admin",
+    "about": "About",
+    "language": "Language",
+    "menu": "Menu"
+  },
+  "auth": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "logout": "Sign out",
+    "logoutFailed": "Could not confirm sign-out. Please try again.",
+    "invalidCredentials": "Incorrect email or password",
+    "expired": "Your session has expired. Please sign in again."
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "prev": "Previous",
+    "next": "Next",
+    "cancel": "Cancel",
+    "todoStep6": "The sign-in form is not built yet — do step 6"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "count_one": "{{count}} task",
+    "count_other": "{{count}} tasks",
+    "empty": "No tasks match the filter",
+    "updating": "Updating the list…",
+    "refreshFailed": "Could not refresh the list. Showing the data loaded earlier.",
+    "unassigned": "Unassigned",
+    "due": "Due {{date}}",
+    "changeStatus": "Change status of task {{title}}",
+    "filterStatus": "Filter by status",
+    "all": "All",
+    "pagination": "Choose page",
+    "page": "Page {{current}} of {{last}}",
+    "new": "Create a new task",
+    "fieldTitle": "Task title",
+    "fieldProject": "Project",
+    "chooseProject": "Choose a project",
+    "fieldAssignee": "Assignee",
+    "fieldDue": "Due date",
+    "create": "Create task",
+    "detail": "Task details",
+    "backToList": "Back to the task list",
+    "notFound": "This task was not found",
+    "delete": "Delete task",
+    "deleteTitle": "Delete this task?",
+    "deleteBody": "The task “{{title}}” will be deleted permanently"
+  },
+  "status": {
+    "todo": "To do",
+    "doing": "In progress",
+    "done": "Done"
+  },
+  "errors": {
+    "network": "Cannot reach the API",
+    "invalid": "The data received does not match the agreed format",
+    "401": "You are not signed in, or the session has expired",
+    "403": "You do not have permission to do this",
+    "404": "The requested data was not found",
+    "409": "This cannot be done in the current status",
+    "419": "Could not send. Reload the page and try again",
+    "422": "The data entered is not valid",
+    "429": "Too many requests. Try again later",
+    "429_retry": "Too many requests. Try again in {{seconds}} seconds",
+    "unknown": "An unexpected error occurred"
+  },
+  "validation": {
+    "required": "Please fill in this field",
+    "email": "The email format is not valid",
+    "titleRequired": "The task title must not be empty",
+    "titleMax": "The task title is longer than 100 characters",
+    "projectRequired": "Please choose a project",
+    "assigneeInvalid": "The assignee is not valid",
+    "dueDate": "The due date must be YYYY-MM-DD and a date that exists"
+  },
+  "toast": {
+    "statusChanged": "Status changed",
+    "taskCreated": "Task created",
+    "taskDeleted": "Task deleted",
+    "dismiss": "Dismiss message"
+  },
+  "boundary": {
+    "message": "The task list cannot be shown right now",
+    "retry": "Try again",
+    "crashRender": "Test: break the list",
+    "crashClick": "Test: error in a button"
+  },
+  "a11y": {
+    "skip": "Skip to main content"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The link may be wrong or the page has moved",
+    "back": "Back to the task list"
+  },
+  "routeError": {
+    "title": "Something went wrong",
+    "body": "This page cannot be loaded right now. Please try again.",
+    "reload": "Reload"
+  },
+  "about": {
+    "title": "About taskboard",
+    "description": "taskboard is a team task manager used as a sample front end that connects to a Laravel API",
+    "heading": "About taskboard",
+    "body": "taskboard is a team task manager: create tasks, filter by status, and change status according to the user's permissions",
+    "cta": "Sign in to use it"
+  },
+  "admin": {
+    "title": "Admin dashboard",
+    "forbiddenTitle": "No permission for this page",
+    "forbiddenBody": "This page is for administrators only"
+  }
+}

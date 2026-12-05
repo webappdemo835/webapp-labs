@@ -1,0 +1,552 @@
+openapi: 3.1.2
+info:
+  title: Taskboard API
+  version: 2.0.0
+  summary: API รายการงานของระบบจัดการงาน (taskboard)
+  description: |
+    API แบบ REST ของระบบจัดการงาน ใช้ Service ตัวเดียวกับหน้าเว็บ
+    ยืนยันตัวตนด้วย Bearer token ของ Laravel Sanctum ทุกคำขอ ไม่มี session (2.0.0 — เดิม HTTP Basic: breaking change)
+    สิทธิ์ = ability ของ token (tasks:read / tasks:write) ร่วมกับบทบาทของผู้ใช้; ส่งคำขอถี่เกินกำหนดได้ 429
+    ข้อผิดพลาดทุกกรณีเป็น application/problem+json (RFC 9457)
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://127.0.0.1:8000
+    description: เครื่องของนักศึกษา (php artisan serve)
+security:
+  - bearerAuth: []
+tags:
+  - name: tasks
+    description: งานในโปรเจกต์
+paths:
+  /api/v1/tasks:
+    get:
+      tags: [tasks]
+      operationId: listTasks
+      summary: รายการงาน (กรองสถานะ แบ่งหน้า เรียงตาม id)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [todo, doing, done]
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        '200':
+          description: งานหน้าที่ขอ พร้อมลิงก์และข้อมูลการแบ่งหน้า
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskPage'
+              examples:
+                doing:
+                  summary: งานสถานะ doing หน้า 1 (per_page=1)
+                  value:
+                    data:
+                      - id: 2
+                        project_id: 1
+                        title: ทำฟอร์มสั่งซื้อ
+                        status: doing
+                        assignee_id: 3
+                        due_date: '2026-12-05'
+                        created_at: '2026-11-27T08:00:00+00:00'
+                        updated_at: '2026-11-27T08:00:00+00:00'
+                    links:
+                      first: http://127.0.0.1:8000/api/v1/tasks?status=doing&per_page=1&page=1
+                      last: http://127.0.0.1:8000/api/v1/tasks?status=doing&per_page=1&page=2
+                      prev: null
+                      next: http://127.0.0.1:8000/api/v1/tasks?status=doing&per_page=1&page=2
+                    meta:
+                      current_page: 1
+                      from: 1
+                      last_page: 2
+                      path: http://127.0.0.1:8000/api/v1/tasks
+                      per_page: 1
+                      to: 1
+                      total: 2
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [tasks]
+      operationId: createTask
+      summary: สร้างงาน (งานใหม่มีสถานะ todo เสมอ)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TaskCreate'}
+            examples:
+              new:
+                summary: งานใหม่ในโปรเจกต์ 1
+                value: {project_id: 1, title: ทำหน้าโปรโมชัน,
+                  assignee_id: 2, due_date: '2026-12-20'}
+      responses:
+        '201':
+          description: สร้างแล้ว — Location บอก URL ของงานใหม่
+          headers:
+            Location:
+              required: true
+              schema: {type: string, format: uri}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TaskEnvelope'}
+              examples:
+                created:
+                  summary: งานที่สร้าง
+                  value:
+                    data: {id: 11, project_id: 1, status: todo,
+                      title: ทำหน้าโปรโมชัน, assignee_id: 2,
+                      due_date: '2026-12-20',
+                      created_at: '2026-11-27T08:10:00+00:00',
+                      updated_at: '2026-11-27T08:10:00+00:00'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '415': {$ref: '#/components/responses/UnsupportedMediaType'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '500': {$ref: '#/components/responses/ServerError'}
+  /api/v1/tasks/{id}:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [tasks]
+      operationId: getTask
+      summary: ดูงาน 1 ชิ้น
+      responses:
+        '200':
+          description: งานที่ขอ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskEnvelope'
+              examples:
+                task1:
+                  summary: งาน id 1
+                  value:
+                    data:
+                      id: 1
+                      project_id: 1
+                      title: ออกแบบหน้าแรก
+                      status: done
+                      assignee_id: 2
+                      due_date: '2026-11-20'
+                      created_at: '2026-11-27T08:00:00+00:00'
+                      updated_at: '2026-11-27T08:00:00+00:00'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags: [tasks]
+      operationId: updateTask
+      summary: แก้บางฟิลด์ของงาน (ไม่ส่ง = ไม่แก้, ส่ง null = ล้างค่า)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdate'
+            examples:
+              rename:
+                summary: เปลี่ยนชื่อ
+                value:
+                  title: ทำหน้าโปรโมชันปีใหม่
+              start:
+                summary: เริ่มทำ (todo → doing) และล้างกำหนดส่ง
+                value:
+                  status: doing
+                  due_date: null
+      responses:
+        '200':
+          description: งานหลังแก้
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskEnvelope'
+              examples:
+                updated:
+                  summary: งานหลังเปลี่ยนเป็น doing
+                  value:
+                    data:
+                      id: 11
+                      project_id: 1
+                      title: ทำหน้าโปรโมชันปีใหม่
+                      status: doing
+                      assignee_id: 2
+                      due_date: null
+                      created_at: '2026-11-27T08:10:00+00:00'
+                      updated_at: '2026-11-27T08:12:00+00:00'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [tasks]
+      operationId: deleteTask
+      summary: ลบงาน (admin เท่านั้น)
+      responses:
+        '204':
+          description: ลบแล้ว ไม่มีเนื้อหา
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: >-
+        API token ของ Laravel Sanctum (ออกที่หน้า /settings/tokens หรือ php artisan demo:tokens issue)
+        ส่งเป็น Authorization: Bearer <token> — token เป็นค่าทึบ (opaque) ไม่ใช่ JWT
+  parameters:
+    TaskId:
+      name: id
+      in: path
+      required: true
+      description: รหัสงาน (ในโค้ด Laravel ชื่อ {task} — ค่าเดียวกัน)
+      schema:
+        type: integer
+        minimum: 1
+  schemas:
+    Task:
+      type: object
+      required: [id, project_id, title, status, assignee_id, due_date, created_at, updated_at]
+      properties:
+        id:
+          type: integer
+        project_id:
+          type: integer
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        status:
+          type: string
+          enum: [todo, doing, done]
+        assignee_id:
+          type: [integer, 'null']
+        due_date:
+          type: [string, 'null']
+          format: date
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    TaskEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Task'
+    TaskCreate:
+      type: object
+      additionalProperties: false
+      required: [project_id, title]
+      properties:
+        project_id: {type: integer}
+        title: {type: string, minLength: 1, maxLength: 100}
+        assignee_id: {$ref: '#/components/schemas/AssigneeId'}
+        due_date: {$ref: '#/components/schemas/DueDate'}
+    TaskUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        status:
+          type: string
+          enum: [todo, doing, done]
+        assignee_id: {$ref: '#/components/schemas/AssigneeId'}
+        due_date: {$ref: '#/components/schemas/DueDate'}
+    AssigneeId:
+      type: [integer, 'null']
+      description: >-
+        null = ไม่มีผู้รับผิดชอบ (PATCH: ล้างค่า) · "" ผิดสัญญา
+        แต่ Laravel แปลง "" เป็น null ก่อนตรวจ ผลจึงเท่ากับ null
+    DueDate:
+      type: [string, 'null']
+      format: date
+      pattern: '^20[0-9]{2}-'
+      description: >-
+        ปี 2000–2099 หรือ null = ไม่มีกำหนดส่ง (PATCH: ล้างค่า)
+        · "" ผิดสัญญา แต่ Laravel แปลง "" เป็น null ก่อนตรวจ
+    TaskPage:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        links:
+          type: object
+          required: [first, last, prev, next]
+          properties:
+            first:
+              type: string
+            last:
+              type: string
+            prev:
+              type: [string, 'null']
+            next:
+              type: [string, 'null']
+        meta:
+          type: object
+          required: [current_page, per_page, total, last_page]
+          properties:
+            current_page:
+              type: integer
+            from:
+              type: [integer, 'null']
+            last_page:
+              type: integer
+            path:
+              type: string
+            per_page:
+              type: integer
+            to:
+              type: [integer, 'null']
+            total:
+              type: integer
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          description: URI ของชนิดปัญหา (about:blank = ไม่มีความหมายเกินกว่า status)
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          description: path ของคำขอที่เกิดปัญหา
+    ValidationProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: object
+              description: ชื่อฟิลด์ → รายการข้อความ (สมาชิกเสริมของวิชา)
+              additionalProperties:
+                type: array
+                items:
+                  type: string
+  responses:
+    BadRequest:
+      description: เนื้อหาไม่ใช่ JSON ที่ถูกรูป หรือไม่ใช่ JSON object
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            broken:
+              summary: JSON ผิดรูป
+              value:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: เนื้อหาของคำขอต้องเป็น JSON object ที่ถูกรูปแบบ
+                instance: /api/v1/tasks
+    Unauthorized:
+      description: ไม่ส่ง token หรือ token ผิด/หมดอายุ/ถูกเพิกถอน
+      headers:
+        WWW-Authenticate:
+          description: วิธียืนยันตัวตนที่ต้องใช้ (401 ต้องมีเสมอ)
+          required: true
+          schema:
+            type: string
+            example: Bearer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            noAuth:
+              summary: ไม่ส่ง token หรือ token ผิด/หมดอายุ/ถูกเพิกถอน
+              value:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: 'ต้องส่ง API token ที่ถูกต้องใน header Authorization: Bearer'
+                instance: /api/v1/tasks
+    Forbidden:
+      description: ยืนยันตัวตนแล้วแต่ไม่มีสิทธิ์ (token ไม่มี ability ที่ต้องใช้ หรือ Policy ตามบทบาทไม่อนุญาต)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            guest:
+              summary: guest แก้งาน
+              value:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้
+                instance: /api/v1/tasks/2
+    NotFound:
+      description: ไม่พบงาน id นี้
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            missing:
+              summary: id ที่ไม่มี
+              value:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: ไม่พบงานหมายเลข 99999
+                instance: /api/v1/tasks/99999
+    Conflict:
+      description: ขัดกับสถานะปัจจุบันของข้อมูล
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            skipStatus:
+              summary: เปลี่ยนสถานะข้ามขั้น
+              value:
+                type: https://example.com/problems/invalid-status-transition
+                title: เปลี่ยนสถานะข้ามขั้นไม่ได้
+                status: 409
+                detail: ห้ามเปลี่ยน todo เป็น done
+                instance: /api/v1/tasks/11
+    UnsupportedMediaType:
+      description: Content-Type ไม่ใช่ application/json
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            text:
+              summary: ส่ง text/plain
+              value:
+                type: about:blank
+                title: Unsupported Media Type
+                status: 415
+                detail: API นี้รับเนื้อหาแบบ application/json เท่านั้น
+                instance: /api/v1/tasks
+    ValidationFailed:
+      description: ข้อมูลไม่ผ่านการตรวจสอบ
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblem'
+          examples:
+            emptyTitle:
+              summary: ชื่องานว่าง
+              value:
+                type: https://example.com/problems/validation-error
+                title: ข้อมูลไม่ผ่านการตรวจสอบ
+                status: 422
+                detail: มีข้อมูลบางช่องไม่ถูกต้อง
+                instance: /api/v1/tasks
+                errors:
+                  title:
+                    - ชื่องานต้องไม่ว่าง
+    TooManyRequests:
+      description: ส่งคำขอถี่เกินกำหนด (limiter ต่อ IP ก่อนยืนยันตัวตน หรือ ต่อผู้ใช้หลังยืนยันตัวตน)
+      headers:
+        Retry-After:
+          description: จำนวนวินาทีที่ต้องรอก่อนส่งใหม่
+          schema: {type: integer, example: 60}
+        X-RateLimit-Limit:
+          description: จำนวนคำขอสูงสุดต่อช่วงเวลา
+          schema: {type: integer, example: 60}
+        X-RateLimit-Remaining:
+          description: จำนวนที่เหลือในช่วงเวลานี้
+          schema: {type: integer, example: 0}
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            tooMany:
+              summary: เกินโควตาต่อนาที
+              value:
+                type: about:blank
+                title: Too Many Requests
+                status: 429
+                detail: ส่งคำขอถี่เกินกำหนด รอตามจำนวนวินาทีใน Retry-After แล้วลองใหม่
+                instance: /api/v1/tasks
+    ServerError:
+      description: ข้อผิดพลาดภายในระบบ (ไม่เปิดเผยรายละเอียด)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            error:
+              summary: ข้อผิดพลาดภายใน
+              value:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: เกิดข้อผิดพลาดภายในระบบ
+                instance: /api/v1/tasks

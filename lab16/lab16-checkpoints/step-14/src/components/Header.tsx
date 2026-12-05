@@ -1,0 +1,50 @@
+import { useState } from 'react'
+import { NavLink } from 'react-router'
+import { postLogout } from '../api/queries.ts'
+import { signOut } from '../api/session.ts'
+import { useAuthSession } from '../features/auth/useAuthSession.ts'
+import { useAuthState } from '../hooks/useAuthState.ts'
+import { Button } from './ui/Button.tsx'
+
+const link = 'rounded px-2 py-1 underline-offset-4 hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600'
+
+export function Header() {
+  const { user, can } = useAuthSession()
+  const authState = useAuthState()
+  const [logoutFailed, setLogoutFailed] = useState(false)
+  return (
+    <header className="border-b border-slate-300 bg-white">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <span className="text-xl font-semibold text-brand-700">taskboard</span>
+        <nav
+          id="main-nav"
+          aria-label={"เมนูหลัก"}
+          className="flex flex-wrap items-center gap-4"
+        >
+          <NavLink to="/tasks" end className={link}>งานทั้งหมด</NavLink>
+          {can('create') ? (
+            <NavLink to="/tasks/new" className={link}>สร้างงาน</NavLink>
+          ) : null}
+          {user.role === 'admin' ? (
+            <NavLink to="/admin" className={link}>ผู้ดูแล</NavLink>
+          ) : null}
+          <NavLink to="/about" className={link}>เกี่ยวกับ</NavLink>
+          <span className="text-sm text-slate-700">
+            {user.name} ({user.role})
+          </span>
+          <Button
+            variant="secondary"
+            disabled={authState === 'ending'}
+            onClick={() => {
+              setLogoutFailed(false)
+              void signOut(postLogout).then((ok) => setLogoutFailed(!ok))
+            }}
+          >ออกจากระบบ</Button>
+          {logoutFailed ? (
+            <span role="alert" className="text-sm text-red-900">ยืนยันการออกจากระบบไม่ได้ กรุณาลองอีกครั้ง</span>
+          ) : null}
+        </nav>
+      </div>
+    </header>
+  )
+}

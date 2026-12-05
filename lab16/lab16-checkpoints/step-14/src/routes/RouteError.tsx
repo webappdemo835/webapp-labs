@@ -1,0 +1,22 @@
+import { Link, isRouteErrorResponse, useRouteError } from 'react-router'
+import { PublicShell } from '../components/PublicShell.tsx'
+import { useNoindex } from '../hooks/useNoindex.ts'
+
+// errorElement ของ route: error ตอน render/นำทาง และ error ที่ throw จาก middleware/query (network, 5xx)
+export function RouteError() {
+  const error = useRouteError()
+  useNoindex()
+  const detail = isRouteErrorResponse(error) ? `${error.status} ${error.statusText}` : null
+  return (
+    <PublicShell>
+      <div role="alert">
+        <h1 className="mb-3 text-2xl font-semibold">เกิดข้อผิดพลาด</h1>
+        <p className="mb-2">หน้านี้โหลดไม่ได้ในขณะนี้ ลองใหม่อีกครั้ง</p>
+        {detail ? <p className="mb-2 text-sm text-slate-700">{detail}</p> : null}
+        <a href="/tasks" className="text-brand-700 underline">โหลดใหม่</a>
+        {' · '}
+        <Link to="/about" className="text-brand-700 underline">เกี่ยวกับ</Link>
+      </div>
+    </PublicShell>
+  )
+}

@@ -1,0 +1,20 @@
+{
+  "name": "taskboard-node-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "เครื่องมือของ API: Redocly CLI (lint), Prism (validation proxy) และ Newman (รัน Postman collection) ล็อกรุ่นด้วย package-lock.json — Newman อ่าน token จากไฟล์ postman/express.local.postman_environment.json ที่ scripts/make-env.mjs สร้างตอนรัน (ไม่มี token ในบรรทัดคำสั่ง) ; baseUrl จาก BASE_URL (ค่าเริ่มต้น http://127.0.0.1:3000)",
+  "scripts": {
+    "lint": "redocly lint ../docs/openapi.yaml",
+    "proxy": "prism proxy ../docs/openapi.yaml http://127.0.0.1:3000 --errors -p 4011",
+    "api-test": "node ../scripts/make-env.mjs && node -e \"require('fs').mkdirSync('../storage/newman',{recursive:true})\" && newman run ../postman/taskboard-api-v1.postman_collection.json -e ../postman/express.local.postman_environment.json -r cli,junit --reporter-junit-export ../storage/newman/junit.xml",
+    "api-test:inclass": "node ../scripts/make-env.mjs && node -e \"require('fs').mkdirSync('../storage/newman',{recursive:true})\" && newman run ../postman/taskboard-api-v1.postman_collection.json -e ../postman/express.local.postman_environment.json --folder \"สำเร็จ (positive)\" --folder \"ในคาบ (N1–N4)\" -r cli,junit --reporter-junit-export ../storage/newman/junit.xml"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.84.0",
+    "@stoplight/prism-cli": "5.16.0",
+    "newman": "6.2.3"
+  },
+  "engines": {
+    "node": ">=24.18.0"
+  }
+}

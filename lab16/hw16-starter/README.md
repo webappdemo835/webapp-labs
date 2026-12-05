@@ -1,4 +1,4 @@
-# taskboard-web — เฉลย/ตัวอย่างสมบูรณ์ของ Lab 16
+# taskboard-web — ตัวอย่างสมบูรณ์ของ Lab 16 (จุดเริ่มต้นของการบ้าน 16)
 
 หน้าบ้าน React + TypeScript ที่คุยกับ Laravel API (Sanctum SPA: คุกกี้ + CSRF) พร้อมชุดทดสอบ
 

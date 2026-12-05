@@ -1,0 +1,30 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# env: ห้าม commit (ยกเว้น .env.example)
+.env
+.env.*
+!.env.example
+
+# ผลของเครื่องมือทดสอบ (มีคุกกี้เซสชัน/ภาพ/trace — ห้ามส่ง)
+playwright-report/
+test-results/
+e2e/.auth/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
